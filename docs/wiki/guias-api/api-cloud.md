@@ -191,7 +191,8 @@ Cloud supports the same neutral send routes where the payload exists:
 | `POST /send/button` with one URL button | `interactive.type=cta_url` |
 | `POST /send/product` | `interactive.type=product` |
 | `POST /send/catalog` | `interactive.type=catalog_message` |
-| `POST /send/contact-request` | `interactive.type=request_contact_info` |
+| `POST /send/product-list` | `interactive.type=product_list`: `catalogId`, `header`, `body`, optional `footer`, and `sections` of `productRetailerIds` |
+| `POST /send/contact-request` (alias `/send/request-contact-info`) | `interactive.type=request_contact_info` |
 | `POST /send/carousel` | `interactive.type=carousel`: 2 to 10 cards, each with `imageUrl` or `videoUrl`, a `body`, and either one `URL` button or `REPLY` buttons (the same on every card). Titles, subtitles, footers and `CALL`/`COPY` buttons have no Cloud equivalent and are refused. |
 | `POST /send/location-request` | `interactive.type=location_request_message`; the answer arrives as a location message |
 | `POST /send/call-button` | `interactive.type=voice_call`: `body`, optional `displayText` (20 chars), `ttlMinutes` (1 to 43200) and `payload` (returned as `cta_payload` on call webhooks) |
@@ -282,6 +283,24 @@ into:
   event and registers the contact.
 
 All three are still recorded under `/cloud/account-events`, as before.
+
+## Meta apps (global key)
+
+Each Meta app's secret (for webhook signatures) and verify token (for Meta's GET
+challenge) is stored encrypted. The `CLOUD_API_APP_*` variables seed one app at
+boot; more can be managed with the global key:
+
+```text
+GET    /cloud/apps
+POST   /cloud/apps            {"appId", "appSecret", "verifyToken", "graphVersion"}
+PUT    /cloud/apps/:appId
+DELETE /cloud/apps/:appId
+GET    /cloud/admin/instances/:instanceId/diagnostics
+```
+
+Point each app's webhook at `/webhook/cloud/:appId` so WaMux checks the right
+secret. The admin diagnostics route runs the same checks as `/cloud/diagnostics`
+for any instance.
 
 ## Embedded Signup
 

@@ -36,6 +36,30 @@
 - Icons and small helpers no longer ride in the shared startup vendor chunk, so
   each page ships only the icons it uses (about 5 kB gzipped less at startup).
 
+### 📚 Docs
+- The README has a hero image (`docs/assets/hero.png`, rendered from
+  `docs/assets/hero.html` by `scripts/render-hero.sh`), a tested quick start
+  that creates an instance, links it and sends a message, and a feature list
+  that covers both channels.
+- Swagger covers every route: about 130 operations were added (the whole Cloud
+  API including Groups/Flows/Calling, the Cloud-only sends, `/metrics`,
+  `/server/health`) and the spec was regenerated (it predated
+  `POST /send/template` and the whatsmeow upgrade). `TestEveryRouteIsInSwagger`
+  now fails when a route has no Swagger entry.
+- The wiki's webhook examples showed a payload WaMux never sent (`"event":
+  "MESSAGE"`, `data.key.remoteJid`, `data.message`); they now show the real one
+  (`"event": "Message"`, `data.Info`, `data.Message`, `instanceId`), as do the
+  receiver samples, the QR code, call and message-status examples.
+- The event categories list all 21 real names and what each delivers; invented
+  ones (`GROUP_UPDATE`, `MESSAGE_SENT`, `CONNECTION_UPDATE`...) are gone, and the
+  default subscription (`MESSAGE`, `SEND_MESSAGE`) is documented.
+- Wrong routes fixed (`DELETE /instance/logout`, `/label/list`,
+  `/message/downloadmedia`, `/chat/history-sync`, no `/send/audio`); the API
+  reference lists all routes; poll results, `/chat/ephemeral`, group settings
+  and join requests, `/message/subscribe`, `/send/event`, `/send/status/*`,
+  `/user/lid`, `/user/savecontact` and `/cloud/apps` are documented; the manager
+  README matches the code.
+
 ### 🚀 Features (Cloud API)
 - **Coexistence.** Embedded Signup can onboard a number already used with the
   WhatsApp Business app (`{"coexistence": true}`), and `POST

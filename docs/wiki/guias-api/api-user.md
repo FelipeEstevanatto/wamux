@@ -748,6 +748,45 @@ curl -X POST http://localhost:8081/user/profileStatus \
 
 ---
 
+## Salvar Contato (WA Web)
+
+**Endpoint**: `POST /user/savecontact` (alias legado `POST /user/contacts`)
+
+Salva um contato na agenda da conta. Com `saveOnPhone` (padrão `true`) ele também
+vai para a agenda do celular, como o botão "Sincronizar contato com o celular"
+do WhatsApp Web.
+
+```json
+{
+  "number": "5582900000001",
+  "fullName": "João da Silva",
+  "firstName": "João",
+  "saveOnPhone": true
+}
+```
+
+## Resolver um LID (WA Web)
+
+**Endpoint**: `POST /user/lid`
+
+Traduz um LID (`...@lid`, o identificador que o WhatsApp usa no lugar do número
+em grupos e em contatos com privacidade) para o número, quando a conta o conhece.
+`groupJid` ajuda quando o LID veio de um grupo.
+
+```json
+{ "lid": "1234567890@lid", "groupJid": "120363000000000000@g.us" }
+```
+
+## Instâncias Cloud API
+
+Numa instância Cloud API, `/user/block`, `/user/unblock`, `/user/blocklist`,
+`/user/profileStatus` e `/user/profilePicture` usam o Cloud API (veja o
+[guia do Cloud API](./api-cloud.md)); as demais rotas `/user` respondem
+`422 unsupported_on_channel`.
+
+---
+
+
 ## Boas Práticas
 
 ### 1. Cache de Verificações

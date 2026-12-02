@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	_ "github.com/felipeestevanatto/wamux/pkg/docmodels"
 	"io"
 	"net/http"
 	"strings"
@@ -48,6 +49,13 @@ func (h *Handler) instance(c *gin.Context) (*instance_model.Instance, bool) {
 	return inst, true
 }
 
+// @Summary List Flows
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows [get]
 func (h *Handler) List(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -61,6 +69,14 @@ func (h *Handler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Get a Flow
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -74,6 +90,15 @@ func (h *Handler) Get(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Create a Flow
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Accept json
+// @Produce json
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows [post]
 func (h *Handler) Create(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -92,6 +117,16 @@ func (h *Handler) Create(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Update a Flow
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id} [post]
 func (h *Handler) Update(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -110,10 +145,26 @@ func (h *Handler) Update(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Publish a Flow
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id}/publish [post]
 func (h *Handler) Publish(c *gin.Context) {
 	h.action(c, h.svc.Publish)
 }
 
+// @Summary Deprecate a Flow
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id}/deprecate [post]
 func (h *Handler) Deprecate(c *gin.Context) {
 	h.action(c, h.svc.Deprecate)
 }
@@ -131,6 +182,14 @@ func (h *Handler) action(c *gin.Context, fn func(context.Context, *instance_mode
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Delete a Flow
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id} [delete]
 func (h *Handler) Delete(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -143,6 +202,14 @@ func (h *Handler) Delete(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Get a Flow's assets
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id}/assets [get]
 func (h *Handler) Assets(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -156,6 +223,14 @@ func (h *Handler) Assets(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary List Flow events
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Produce json
+// @Param flowId query string false "flowId"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/events [get]
 func (h *Handler) ListEvents(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -171,6 +246,16 @@ func (h *Handler) ListEvents(c *gin.Context) {
 
 // Callback verifies Meta's X-Hub-Signature-256 over the exact raw bytes. The
 // endpoint URL carries the instance UUID; the signature is the credential.
+// @Summary Flow data exchange callback
+// @Description Public, called by Meta with an encrypted, signed payload. CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Accept json
+// @Produce json
+// @Param instanceId path string true "instanceId"
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /webhook/cloud/flows/{instanceId} [post]
 func (h *Handler) Callback(c *gin.Context) {
 	const maxBody = 1 << 20
 	body, err := io.ReadAll(io.LimitReader(c.Request.Body, maxBody+1))
@@ -224,6 +309,16 @@ func first(values ...string) string {
 	return ""
 }
 
+// @Summary Send a Flow message
+// @Description CLOUD_FLOWS=true.
+// @Tags Cloud API Flows
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body docmodels.CloudFlowSend true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/flows/{id}/send [post]
 func (h *Handler) Send(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {

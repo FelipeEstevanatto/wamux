@@ -138,18 +138,25 @@ Content-Type: application/json
 **Body**:
 ```json
 {
-  "event": "MESSAGE",
-  "instance": "vendas",
+  "event": "Message",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "vendas",
+  "instanceToken": "TOKEN-DA-INSTANCIA",
   "data": {
-    "key": {
-      "remoteJid": "5511999999999@s.whatsapp.net",
-      "fromMe": false,
-      "id": "3EB0C5A277F7F9B6C599"
+    "Info": {
+      "Chat": "5511999999999@s.whatsapp.net",
+      "Sender": "5511999999999@s.whatsapp.net",
+      "IsFromMe": false,
+      "IsGroup": false,
+      "ID": "3EB0C5A277F7F9B6C599",
+      "PushName": "João Silva",
+      "Timestamp": "2026-11-15T14:30:00Z",
+      "Type": "text"
     },
-    "message": {
+    "Message": {
       "conversation": "Olá!"
     },
-    "messageTimestamp": "1699999999"
+    "IsEdit": false
   }
 }
 ```
@@ -164,15 +171,15 @@ const app = express();
 app.use(express.json());
 
 app.post('/webhook', (req, res) => {
-    const { event, instance, data } = req.body;
+    const { event, instanceName, data } = req.body;
     
-    console.log(`Evento recebido: ${event} da instância ${instance}`);
+    console.log(`Evento recebido: ${event} da instância ${instanceName}`);
     console.log('Dados:', JSON.stringify(data, null, 2));
     
-    // Processa evento
-    if (event === 'MESSAGE') {
-        const message = data.message.conversation;
-        const from = data.key.remoteJid;
+    // Processa evento. O texto pode estar em conversation ou extendedTextMessage.
+    if (event === 'Message') {
+        const message = data.Message.conversation ?? data.Message.extendedTextMessage?.text;
+        const from = data.Info.Chat;
         console.log(`Mensagem de ${from}: ${message}`);
     }
     
@@ -193,14 +200,15 @@ app = Flask(__name__)
 def webhook():
     data = request.json
     event = data.get('event')
-    instance = data.get('instance')
+    instance = data.get('instanceName')
     payload = data.get('data')
     
     print(f"Evento recebido: {event} da instância {instance}")
     
-    if event == 'MESSAGE':
-        message = payload.get('message', {}).get('conversation')
-        from_jid = payload.get('key', {}).get('remoteJid')
+    if event == 'Message':
+        msg = payload.get('Message') or {}
+        message = msg.get('conversation') or (msg.get('extendedTextMessage') or {}).get('text')
+        from_jid = payload.get('Info', {}).get('Chat')
         print(f"Mensagem de {from_jid}: {message}")
     
     return jsonify({'received': True}), 200
@@ -507,13 +515,13 @@ ws.onopen = () => {
 };
 
 ws.onmessage = (event) => {
+    // Cada frame é {"queue": "<instanceId>.<evento>", "payload": "<JSON do evento>"}.
     const data = JSON.parse(event.data);
-    console.log('Evento recebido:', data.queue);
-    console.log('Payload:', JSON.parse(data.payload));
+    const payload = JSON.parse(data.payload);
+    console.log('Evento recebido:', payload.event, 'na fila', data.queue);
     
-    if (data.queue === 'message') {
-        const message = JSON.parse(data.payload);
-        console.log('Nova mensagem:', message.data.message.conversation);
+    if (payload.event === 'Message') {
+        console.log('Nova mensagem:', payload.data.Message.conversation);
     }
 };
 
@@ -604,7 +612,9 @@ curl -X POST http://localhost:8081/instance/connect \
 - `websocketEnable: "disabled"` ou outro valor - Habilita/desabilita WebSocket
 - `natsEnabled: "enabled"` ou `"disabled"` - Habilita/desabilita NATS
 - `webhookUrl` - URL específica para esta instância
-- `subscribe` - Array com categorias de eventos: `MESSAGE`, `READ_RECEIPT`, `PRESENCE`, `HISTORY_SYNC`, `CHAT_PRESENCE`, `CALL`, `CONNECTION`, `QRCODE`, `LABEL`, `CONTACT`, `GROUP`, `NEWSLETTER`, ou `ALL`
+- `subscribe` - Array com categorias de eventos: `MESSAGE`, `SEND_MESSAGE`, `READ_RECEIPT`, `PRESENCE`, `HISTORY_SYNC`, `CHAT_PRESENCE`, `CALL`, `CONNECTION`, `QRCODE`, `PASSKEY`, `LABEL`, `CONTACT`, `PICTURE`, `USER_ABOUT`, `GROUP`, `NEWSLETTER`, `BUTTON_CLICK`, `TEMPLATE`, `CLOUD_ACCOUNT`, `IDENTITY`, ou `ALL`
+- `subscribe` vazio equivale a `["MESSAGE", "SEND_MESSAGE"]`. Um nome desconhecido é descartado com um aviso no log da instância.
+- Um evento que nenhuma categoria assinada recebe não é nem serializado: recibos, presença e "digitando" de uma instância que só assina `MESSAGE` não custam nada. Filas globais (`AMQP_GLOBAL_ENABLED`/`NATS_GLOBAL_ENABLED`) continuam recebendo todos os eventos.
 
 ---
 
@@ -628,13 +638,26 @@ O WaMux usa dois níveis de classificação de eventos:
 
 | Categoria (`subscribe`) | Eventos Individuais Emitidos |
 |------------------------|------------------------------|
-| `MESSAGE` | `Message` (evento recebido no webhook) |
+| `MESSAGE` | `Message` (e `ButtonClick`) |
 | `SEND_MESSAGE` | `SendMessage` |
 | `READ_RECEIPT` | `Receipt` |
-| `GROUP` | `GroupInfo`, `JoinedGroup` |
-| `CALL` | `CallOffer`, `CallAccept`, `CallTerminate` |
-| `CONNECTION` | `Connected`, `Disconnected`, `LoggedOut` |
-| `QRCODE` | `PairSuccess`, `Disconnected` (com QR) |
+| `PRESENCE` | `Presence` |
+| `CHAT_PRESENCE` | `ChatPresence`, `Archive` |
+| `HISTORY_SYNC` | `HistorySync` |
+| `GROUP` | `GroupInfo`, `JoinedGroup`; também `Message`, `SendMessage` e `Receipt` de grupos |
+| `NEWSLETTER` | `NewsletterJoin`, `NewsletterLeave`, `NewsletterLiveUpdate`, `NewsletterMuteChange`; também `Message`, `SendMessage` e `Receipt` de canais |
+| `CALL` | `CallOffer`, `CallAccept`, `CallTerminate`, `CallOfferNotice`, `CallRelayLatency` |
+| `CONNECTION` | `Connected`, `PairSuccess`, `Disconnected`, `LoggedOut`, `TemporaryBan`, `ConnectFailure`, `AccountReachoutTimelock`, `PrivacySettings`, `Blocklist` |
+| `QRCODE` | `QRCode`, `QRTimeout`, `QRSuccess`; também os eventos de `PASSKEY` |
+| `PASSKEY` | `PasskeyRequest`, `PasskeyConfirmation`, `PasskeyError`, `PairError` |
+| `LABEL` | `LabelEdit`, `LabelAssociationChat`, `LabelAssociationMessage` |
+| `CONTACT` | `Contact`, `PushName` |
+| `PICTURE` | `Picture` |
+| `USER_ABOUT` | `UserAbout` |
+| `BUTTON_CLICK` | `ButtonClick` |
+| `TEMPLATE` | `Template` (Cloud API) |
+| `CLOUD_ACCOUNT` | `CloudAccountEvent`, `Template`, `CloudIdentityChanged` (Cloud API) |
+| `IDENTITY` | `CloudIdentityChanged` (Cloud API) |
 | `ALL` | Todos os eventos |
 
 **Exemplo prático**:
@@ -743,13 +766,22 @@ O WaMux usa dois níveis de classificação de eventos:
 
 ```json
 {
-  "event": "MESSAGE",
-  "instance": "nome-da-instancia",
+  "event": "Message",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "nome-da-instancia",
+  "instanceToken": "TOKEN-DA-INSTANCIA",
   "data": {
     // ... dados específicos do evento
   }
 }
 ```
+
+`event` é o nome do evento individual (`Message`, `Receipt`, `GroupInfo`...),
+não a categoria do `subscribe`. Em uma instância WhatsApp Web, `data` é o evento
+do whatsmeow serializado (`data.Info`, `data.Message`). Instâncias Cloud API
+trazem as mesmas chaves e mais algumas; veja o [guia do Cloud API](../guias-api/api-cloud.md).
+Os exemplos completos, verificados pelos testes, ficam em
+`pkg/whatsmeow/service/testdata/webhook/`.
 
 Cada entrega também traz `instanceId` e `instanceName`. Por compatibilidade, o
 payload inclui `instanceToken` (a credencial da instância) porque muitos
@@ -760,38 +792,53 @@ para um serviço de terceiros mantendo o token no payload.
 
 ### Exemplo: Mensagem Recebida
 
+Resumido; o evento real traz todos os campos de `Info` e as flags (`IsViewOnce`,
+`IsEphemeral`...).
+
 ```json
 {
-  "event": "MESSAGE",
-  "instance": "vendas",
+  "event": "Message",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "vendas",
+  "instanceToken": "TOKEN-DA-INSTANCIA",
   "data": {
-    "key": {
-      "remoteJid": "5511999999999@s.whatsapp.net",
-      "fromMe": false,
-      "id": "3EB0C5A277F7F9B6C599"
+    "Info": {
+      "Chat": "5511999999999@s.whatsapp.net",
+      "Sender": "5511999999999@s.whatsapp.net",
+      "IsFromMe": false,
+      "IsGroup": false,
+      "ID": "3EB0C5A277F7F9B6C599",
+      "PushName": "João Silva",
+      "Timestamp": "2026-11-15T14:30:00Z",
+      "Type": "text"
     },
-    "message": {
+    "Message": {
       "conversation": "Olá! Gostaria de informações sobre produtos."
     },
-    "messageTimestamp": "1699999999",
-    "pushName": "João Silva"
+    "IsEdit": false
   }
 }
 ```
 
-### Exemplo: Grupo Criado
+### Exemplo: Entrou em um Grupo
+
+Categoria `GROUP`. Resumido.
 
 ```json
 {
-  "event": "GROUP_UPDATE",
-  "instance": "suporte",
+  "event": "JoinedGroup",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "suporte",
   "data": {
-    "jid": "120363XXXXXXXXXX@g.us",
-    "subject": "Suporte Técnico",
-    "announce": false,
-    "participants": [
-      "5511999999999@s.whatsapp.net",
-      "5511888888888@s.whatsapp.net"
+    "Reason": "",
+    "Type": "new",
+    "JID": "120363000000000001@g.us",
+    "OwnerJID": "5511999999999@s.whatsapp.net",
+    "Name": "Suporte Técnico",
+    "IsAnnounce": false,
+    "Participants": [
+      { "JID": "5511999999999@s.whatsapp.net", "IsAdmin": true, "IsSuperAdmin": true },
+      { "JID": "5511888888888@s.whatsapp.net", "IsAdmin": false, "IsSuperAdmin": false }
     ]
   }
 }
@@ -799,16 +846,19 @@ para um serviço de terceiros mantendo o token no payload.
 
 ### Exemplo: Chamada Recebida
 
+Categoria `CALL`.
+
 ```json
 {
-  "event": "CALL",
-  "instance": "vendas",
+  "event": "CallOffer",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "vendas",
   "data": {
-    "id": "ABC123",
-    "from": "5511999999999@s.whatsapp.net",
-    "timestamp": "1699999999",
-    "isVideo": false,
-    "isGroup": false
+    "From": "5511999999999@s.whatsapp.net",
+    "Timestamp": "2026-11-15T14:30:00Z",
+    "CallCreator": "5511999999999@s.whatsapp.net",
+    "CallID": "ABC123",
+    "GroupJID": ""
   }
 }
 ```
@@ -907,9 +957,9 @@ python rabbitmq-consumer.py
             const data = JSON.parse(event.data);
             const payload = JSON.parse(data.payload);
             
-            if (data.queue === 'message') {
-                const message = payload.data.message.conversation;
-                const from = payload.data.pushName;
+            if (payload.event === 'Message') {
+                const message = payload.data.Message.conversation;
+                const from = payload.data.Info.PushName;
                 
                 const div = document.getElementById('messages');
                 div.innerHTML += `<p><strong>${from}:</strong> ${message}</p>`;
@@ -970,7 +1020,7 @@ Configure apenas os eventos que sua aplicação realmente vai processar:
 {"subscribe": ["ALL"]}
 
 // ✅ Melhor: especifique apenas o que você precisa
-{"subscribe": ["MESSAGE", "GROUP_UPDATE"]}
+{"subscribe": ["MESSAGE", "GROUP"]}
 ```
 
 ### 3. Implemente Idempotência

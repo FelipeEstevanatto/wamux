@@ -266,7 +266,7 @@ curl -X POST http://localhost:8081/unlabel/message \
 
 Obtém todas as labels da instância.
 
-**Endpoint**: `GET /label`
+**Endpoint**: `GET /label/list`
 
 **Headers**:
 ```

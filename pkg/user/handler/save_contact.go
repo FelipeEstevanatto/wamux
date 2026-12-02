@@ -28,6 +28,7 @@ var _ = docmodels.Envelope{}
 // @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
 // @Failure 500 {object} docmodels.ErrorResponse "Internal server error"
 // @Router /user/savecontact [post]
+// @Router /user/contacts [post]
 func (u *userHandler) SaveContact(ctx *gin.Context) {
 	getInstance := ctx.MustGet("instance")
 

@@ -59,5 +59,8 @@ semantics only run on real Postgres. CI sets all of them, see
 - Commits follow `type(scope): summary`, such as `fix(send): keep the number as given`.
 - Add behaviour changes to `CHANGELOG.md`, under Unreleased.
 - A new environment variable goes in `.env.example`, or the docs check fails.
+- A new route needs `@Router` annotations and `make swagger`, or
+  `TestEveryRouteIsInSwagger` fails. List it in `docs/wiki/referencia/api-reference.md`
+  and the guide for its area.
 - WhatsApp clients differ. Before calling a message type supported, read the
   compatibility notes in `docs/wiki/guias-api/api-interactive.md`.

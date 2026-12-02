@@ -441,6 +441,27 @@ Use com cuidado - sincronizar histórico consome recursos. Recomendações:
 
 ---
 
+## Mensagens Temporárias (WA Web)
+
+**Endpoint**: `POST /chat/ephemeral`
+
+Liga ou desliga as mensagens temporárias de uma conversa. `expiration` é em
+segundos: `0` desliga; os apps oficiais usam `86400` (24 h), `604800` (7 dias) e
+`7776000` (90 dias).
+
+```json
+{
+  "chat": "5511999999999@s.whatsapp.net",
+  "expiration": 86400
+}
+```
+
+Depois disso as mensagens enviadas pela API para essa conversa levam o mesmo
+temporizador.
+
+---
+
+
 ## Diferenças de Comportamento
 
 ### Fixar vs Arquivar

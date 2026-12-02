@@ -3,7 +3,7 @@
 <div align="center">
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)](https://vitejs.dev/)
 
 </div>
@@ -31,6 +31,9 @@ locally with `make manager-build`, which syncs the build into `manager/dist`.
   send text and media, start a new conversation, live updates over `/ws`
 - **Webhooks** — per-instance webhook configuration and event selection
 - **Dashboard** — instances, messages, contacts and host metrics
+- **Events screen** — live event feed over `/ws`, filtered by instance and type
+- **Cloud API (WABA)** — credentials, Embedded Signup and Meta templates per instance
+- **Two languages** — Portuguese and English, switchable in the header
 - **API tester** — reads the live Swagger spec
 - **About** — the admin-visible "uses WaMux" notice (license 1.b)
 
@@ -67,27 +70,40 @@ No license activation is involved.
 ```
 src/
 ├── pages/               # Home, Login, Dashboard, Instances, InstanceSettings,
-│                        # About, ApiTester, Messages, Events, Settings
+│                        # Messages, Events, ApiTester, About, Terms, Privacy
 ├── components/
-│   ├── base/            # Layout, Header, Sidebar, GithubIcon, ErrorBoundary
-│   └── instances/       # Instance cards, QR code, create/send/test modals
-├── constants/branding.ts# Product branding (name, tagline, repo)
-├── services/api/        # Axios client + instances/server APIs
-├── store/               # Zustand stores (auth, instances + overviews)
-├── hooks/               # useAuth, useDarkMode, useServerStats
+│   ├── base/            # Layout, Header, Sidebar, CommandPalette, ErrorBoundary
+│   ├── dashboard/       # Dashboard cards, charts, instance logs
+│   ├── instances/       # Instance cards, QR code, Cloud settings, create/send/test modals
+│   ├── messages/        # Thread search, media viewer, new chat dialog
+│   └── ui/              # Local Radix + Tailwind primitives
+├── constants/           # Branding and navigation
+├── i18n/                # Translations: shell strings in translations.ts, one
+│                        # namespace per page in namespaces/ (loaded with the page)
+├── lib/queryClient.ts   # TanStack Query cache (server state)
+├── services/api/        # Axios client + instances/messages/server APIs
+├── store/               # Zustand stores (auth, connection status)
+├── hooks/               # useInstances, useInstanceEvents, useServerStats, ...
+├── utils/               # Pure helpers (thread merge, unread, edits...), unit-tested
 └── types/               # TypeScript interfaces
 ```
+
+Every page is code-split, including Home and Login. A page's translations live
+in `src/i18n/namespaces/<page>.ts`, and a file that uses them must
+`import '@/i18n/namespaces/<page>'`; `src/i18n/namespaces.test.ts` fails if one
+forgets.
 
 ## Technology stack
 
 | Component | Technology |
 |-----------|-----------|
 | Framework | React 19 |
-| Language | TypeScript 7 |
+| Language | TypeScript 6 |
 | Build | Vite 8 |
 | Styling | Tailwind CSS 4 |
 | UI components | Radix UI + Tailwind v4 (local primitives) |
-| State | Zustand |
+| Server state | TanStack Query |
+| Client state | Zustand |
 | HTTP | Axios |
 | Forms | React Hook Form + Zod |
 | Routing | React Router 7 |
@@ -98,7 +114,9 @@ src/
 
 - **REST** — every request carries the `apikey` header (global key for admin
   routes, the instance token for instance-scoped ones)
-- **WebSocket** — real-time events at `/ws?token=<apiKey>&instanceId=<id>`
+- **WebSocket** — real-time events: the panel trades its key for a short-lived
+  ticket (`POST /ws/ticket`) and opens `/ws?ticket=<ticket>&instanceId=<id>`, so
+  the key never appears in a URL
 
 ## License
 
