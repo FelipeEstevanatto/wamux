@@ -74,7 +74,7 @@ O WaMux utiliza o protocolo Multi-Device do WhatsApp para autenticar instâncias
        │            │                                          │
        │<───────────┘                                          │
        │                                                       │
-       │ 8. Emit QR_CODE Event                                │
+       │ 8. Emit QRCode Event                                 │
        │────────────┐                                          │
        │            │ (Webhook/WebSocket)                      │
        │<───────────┘                                          │
@@ -226,7 +226,7 @@ Quando um QR Code é gerado:
 1. **Texto do QR Code** é recebido do WhatsApp
 2. **Imagem PNG** é criada a partir do texto
 3. **Salvo no banco de dados** em formato base64
-4. **Evento QR_CODE** é publicado para webhooks/websockets configurados
+4. **Evento `QRCode`** é publicado para webhooks/websockets configurados
 
 ### Formato do QR
 
@@ -329,11 +329,14 @@ POST /instance/connect
 **Evento recebido**:
 ```json
 {
-  "event": "QRCODE",
-  "instance": "vendas",
+  "event": "QRCode",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "vendas",
   "data": {
-    "qrcode": "iVBORw0KGgoAAAANSUhEUgA...",
-    "code": "2@12345abcdef,67890ghijk,lmnop12345,qrstu67890"
+    "qrcode": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgA...",
+    "code": "2@12345abcdef,67890ghijk,lmnop12345,qrstu67890",
+    "count": 1,
+    "maxCount": 5
   }
 }
 ```
@@ -423,46 +426,64 @@ O WaMux gera um código de 8 dígitos único e o retorna na API. Esse código é
 
 ### Eventos Associados
 
-#### QRCODE
+Todos chegam com `instanceId`, `instanceName` e (se `WEBHOOK_INCLUDE_TOKEN` não
+for `false`) `instanceToken` ao lado de `event` e `data`.
+
+#### QRCode (categoria `QRCODE`)
 ```json
 {
-  "event": "QRCODE",
+  "event": "QRCode",
   "data": {
-    "qrcode": "base64...",
-    "code": "2@..."
+    "qrcode": "data:image/png;base64,...",
+    "code": "2@...",
+    "count": 1,
+    "maxCount": 5
   }
 }
 ```
 
-#### QR_TIMEOUT
+#### QRTimeout (categoria `QRCODE`)
+
+`data` vem vazio quando o QR expira normalmente. Quando o limite
+`QRCODE_MAX_COUNT` é atingido, traz o motivo e força o logout:
+
 ```json
 {
-  "event": "QR_TIMEOUT",
+  "event": "QRTimeout",
   "data": {
-    "attempts": 1,
-    "maxAttempts": 5
+    "reason": "Maximum QR code count (5) reached",
+    "qrcount": 5,
+    "maxCount": 5,
+    "forceLogout": true
   }
 }
 ```
 
-#### QR_SUCCESS
+#### PairSuccess (categoria `CONNECTION`)
+
+Emitido quando o celular lê o QR Code.
+
 ```json
 {
-  "event": "QR_SUCCESS",
+  "event": "PairSuccess",
   "data": {
-    "jid": "5511999999999@s.whatsapp.net"
+    "ID": "5511999999999:7@s.whatsapp.net",
+    "Platform": "android",
+    "jid": "5511999999999:7@s.whatsapp.net",
+    "pushName": "João Silva",
+    "status": "open"
   }
 }
 ```
 
-#### CONNECTED
+#### Connected (categoria `CONNECTION`)
 ```json
 {
-  "event": "CONNECTED",
+  "event": "Connected",
   "data": {
-    "jid": "5511999999999@s.whatsapp.net",
-    "name": "João Silva",
-    "timestamp": "2025-11-11T10:30:00Z"
+    "jid": "5511999999999:7@s.whatsapp.net",
+    "pushName": "João Silva",
+    "status": "open"
   }
 }
 ```

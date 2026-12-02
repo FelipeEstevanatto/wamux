@@ -20,6 +20,7 @@ import { Button, Skeleton } from '@/components/ui';
 import GithubIcon from '@/components/base/GithubIcon';
 import { REPO } from '@/constants/branding';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/dashboard';
 
 // (the repository link comes from @/constants/branding)
 

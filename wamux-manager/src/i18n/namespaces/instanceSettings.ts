@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for InstanceSettings + CreateInstanceModal. Prefixed keys. */
-export const instanceSettingsNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const instanceSettingsNs: Namespace = {
   pt: {
     'instanceSettings.pageTitle': 'Configurações',
     'instanceSettings.backToInstances': 'Voltar para Instâncias',
@@ -528,3 +527,5 @@ export const instanceSettingsNs: {
     'instanceSettings.create.error': 'Error creating instance. Please try again.',
   },
 };
+
+registerNamespace(instanceSettingsNs);

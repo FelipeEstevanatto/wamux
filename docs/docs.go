@@ -1093,6 +1093,3086 @@ const docTemplate = `{
                 }
             }
         },
+        "/cloud/account-events": {
+            "get": {
+                "description": "Account, template, quality and coexistence webhooks as received.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List account events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "field",
+                        "name": "field",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "offset",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/account-events/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get an account event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/admin/instances/{instanceId}/diagnostics": {
+            "get": {
+                "description": "Global key. Same checks as /cloud/diagnostics.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Cloud diagnostics for any instance",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "instanceId",
+                        "name": "instanceId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/apps": {
+            "get": {
+                "description": "Global key. Secrets are never returned.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List Meta apps",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Global key. Stores the app secret and verify token encrypted.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Save a Meta app",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudApp"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/apps/{appId}": {
+            "put": {
+                "description": "Global key. Stores the app secret and verify token encrypted.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Save a Meta app",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "appId",
+                        "name": "appId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudApp"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "Global key.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Delete a Meta app",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "appId",
+                        "name": "appId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/analytics": {
+            "get": {
+                "description": "Cached for two minutes.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get messaging analytics",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "start",
+                        "name": "start",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "end",
+                        "name": "end",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "granularity",
+                        "name": "granularity",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "phoneNumbers",
+                        "name": "phoneNumbers",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/catalogs": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List catalogs",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a catalog",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCatalog"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/catalogs/{id}/products": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List a catalog's products",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Fields are passed to Meta's product API.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a product",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/phone-numbers": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List the WABA's phone numbers",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/phone-numbers/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get a business phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/phone-numbers/{id}/deregister": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Deregister a business phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/phone-numbers/{id}/register": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Register a business phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/phone-numbers/{id}/request-code": {
+            "post": {
+                "description": "Meta sends a code by SMS or voice.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Request a verification code",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudRequestCode"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/phone-numbers/{id}/verify-code": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Verify a verification code",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudVerifyCode"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/waba": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get the WABA",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/business/wabas": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List WABAs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "scope",
+                        "name": "scope",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/calls": {
+            "post": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Start a call",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/calls/{id}": {
+            "get": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Get a call",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/calls/{id}/actions": {
+            "post": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Accept, reject or terminate a call",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudAction"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/calls/{id}/media": {
+            "post": {
+                "description": "Always 501 not_implemented_on_channel: WaMux does not terminate call media. CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Call media (not implemented)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "501": {
+                        "description": "not_implemented_on_channel",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/events": {
+            "get": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "List call events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "callId",
+                        "name": "callId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/permissions": {
+            "get": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Get call permissions",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Update call permissions",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/calling/settings": {
+            "get": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Get calling settings",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Calling"
+                ],
+                "summary": "Update calling settings",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/coexistence/sync": {
+            "post": {
+                "description": "Asks Meta for the WhatsApp Business app's contacts and/or history. Once per onboarding, within 24 hours of it.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Request coexistence sync",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCoexistenceSync"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/contacts/{contactId}": {
+            "get": {
+                "description": "A contact with its identity history (phone number, BSUIDs).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get a Cloud contact",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "contactId",
+                        "name": "contactId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/contacts/{contactId}/reconcile": {
+            "post": {
+                "description": "Operator repair of a phone number / BSUID transition.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Reconcile a contact identity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "contactId",
+                        "name": "contactId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudReconcile"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/credentials": {
+            "get": {
+                "description": "Non-secret credential status of the instance; the token is never returned.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get Cloud credentials",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Write-only: stores the WABA, phone number id and access token (encrypted).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Set Cloud credentials",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/deregister": {
+            "post": {
+                "description": "Removes the number from Cloud API.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Deregister the phone number",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/diagnostics": {
+            "get": {
+                "description": "Checks token, registration, webhook subscription and recent webhooks.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Cloud diagnostics",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/embedded/assets": {
+            "get": {
+                "description": "WABAs and phone numbers found for a finished signup.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List Embedded Signup assets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "state",
+                        "name": "state",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/embedded/callback": {
+            "get": {
+                "description": "Public: Meta redirects the browser here with the code and the one-time state.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Embedded Signup callback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "code",
+                        "name": "code",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "state",
+                        "name": "state",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/embedded/select": {
+            "post": {
+                "description": "Stores the chosen WABA and number as the instance's credentials.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Select an Embedded Signup asset",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudEmbeddedSelect"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/embedded/start": {
+            "post": {
+                "description": "Returns the Meta signup URL. coexistence onboards a number already used with the WhatsApp Business app.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Start Embedded Signup",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "coexistence",
+                        "name": "coexistence",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.EmbeddedOptions"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows": {
+            "get": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "List Flows",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "CLOUD_FLOWS=true.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Create a Flow",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows/events": {
+            "get": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "List Flow events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "flowId",
+                        "name": "flowId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows/{id}": {
+            "get": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Get a Flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "CLOUD_FLOWS=true.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Update a Flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Delete a Flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows/{id}/assets": {
+            "get": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Get a Flow's assets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows/{id}/deprecate": {
+            "post": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Deprecate a Flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows/{id}/publish": {
+            "post": {
+                "description": "CLOUD_FLOWS=true.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Publish a Flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/flows/{id}/send": {
+            "post": {
+                "description": "CLOUD_FLOWS=true.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Send a Flow message",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudFlowSend"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups": {
+            "get": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "List groups",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Create a group",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudGroupCreate"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/events": {
+            "get": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "List group events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "groupId",
+                        "name": "groupId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}": {
+            "get": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Get a group",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Delete a group",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}/invite-link": {
+            "post": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Create an invite link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}/join-requests": {
+            "get": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "List join requests",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}/join-requests/{requestId}": {
+            "post": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Approve or reject a join request",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "requestId",
+                        "name": "requestId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudAction"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}/messages": {
+            "post": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Send a message to a group",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}/participants": {
+            "get": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "List participants",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Add participants",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudParticipants"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Remove participants",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "participant",
+                        "name": "participant",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "participants",
+                        "name": "participants",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/groups/{id}/settings": {
+            "post": {
+                "description": "CLOUD_GROUPS=true. Official Business Accounts only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Groups"
+                ],
+                "summary": "Update group settings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/identity-events": {
+            "get": {
+                "description": "BSUID and phone number changes Meta reported.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List identity events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "limit",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/marketing-messages/status": {
+            "get": {
+                "description": "The WABA's onboarding status (ELIGIBLE, ONBOARDED...).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Marketing Messages API status",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/profile": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get the business profile",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Only the fields sent change. about ≤139, address ≤256, description ≤512, email ≤128, at most 2 websites.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Update the business profile",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.BusinessProfile"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/profile/picture": {
+            "post": {
+                "description": "Fetches a JPEG or PNG from a URL and uploads it through Meta's resumable upload.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Set the profile picture",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudImage"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/read": {
+            "post": {
+                "description": "Marks a received message as read, optionally showing a typing indicator.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Mark a message as read",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudMarkRead"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/register": {
+            "post": {
+                "description": "Registers the number for Cloud API with its two-step PIN.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Register the phone number",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/templates": {
+            "get": {
+                "description": "Templates cached from Meta (synced by /cloud/templates/sync and template webhooks).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List templates",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Submits a template for Meta's review. Components are passed through.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a template",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/templates/sync": {
+            "post": {
+                "description": "Pulls every template of the WABA from Meta.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Sync templates",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/templates/{name}/{language}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Edits an existing template; Meta reviews it again.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Update a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Delete a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cloud/verify": {
+            "post": {
+                "description": "Checks the token and phone number against Meta and subscribes the app to the WABA.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Verify Cloud credentials",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/community/add": {
             "post": {
                 "description": "Add participant to community",
@@ -2054,6 +5134,1453 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/account-events": {
+            "get": {
+                "description": "Account, template, quality and coexistence webhooks as received.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List account events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "field",
+                        "name": "field",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "limit",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "offset",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/account-events/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get an account event",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/analytics": {
+            "get": {
+                "description": "Cached for two minutes.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get messaging analytics",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "start",
+                        "name": "start",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "end",
+                        "name": "end",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "granularity",
+                        "name": "granularity",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "phoneNumbers",
+                        "name": "phoneNumbers",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/catalogs": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List catalogs",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a catalog",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCatalog"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/catalogs/{id}/products": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List a catalog's products",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Fields are passed to Meta's product API.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a product",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/phone-numbers": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List the WABA's phone numbers",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/phone-numbers/{id}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get a business phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/phone-numbers/{id}/deregister": {
+            "post": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Deregister a business phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/phone-numbers/{id}/register": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Register a business phone number",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/phone-numbers/{id}/request-code": {
+            "post": {
+                "description": "Meta sends a code by SMS or voice.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Request a verification code",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudRequestCode"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/phone-numbers/{id}/verify-code": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Verify a verification code",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudVerifyCode"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/waba": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get the WABA",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/business/wabas": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List WABAs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "scope",
+                        "name": "scope",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/contacts/{contactId}": {
+            "get": {
+                "description": "A contact with its identity history (phone number, BSUIDs).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get a Cloud contact",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "contactId",
+                        "name": "contactId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/contacts/{contactId}/reconcile": {
+            "post": {
+                "description": "Operator repair of a phone number / BSUID transition.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Reconcile a contact identity",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "contactId",
+                        "name": "contactId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudReconcile"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/credentials": {
+            "get": {
+                "description": "Non-secret credential status of the instance; the token is never returned.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get Cloud credentials",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Write-only: stores the WABA, phone number id and access token (encrypted).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Set Cloud credentials",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/deregister": {
+            "post": {
+                "description": "Removes the number from Cloud API.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Deregister the phone number",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/diagnostics": {
+            "get": {
+                "description": "Checks token, registration, webhook subscription and recent webhooks.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Cloud diagnostics",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/embedded/assets": {
+            "get": {
+                "description": "WABAs and phone numbers found for a finished signup.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List Embedded Signup assets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "state",
+                        "name": "state",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/embedded/select": {
+            "post": {
+                "description": "Stores the chosen WABA and number as the instance's credentials.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Select an Embedded Signup asset",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudEmbeddedSelect"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/embedded/start": {
+            "post": {
+                "description": "Returns the Meta signup URL. coexistence onboards a number already used with the WhatsApp Business app.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Start Embedded Signup",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "coexistence",
+                        "name": "coexistence",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.EmbeddedOptions"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/identity-events": {
+            "get": {
+                "description": "BSUID and phone number changes Meta reported.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List identity events",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "limit",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/read": {
+            "post": {
+                "description": "Marks a received message as read, optionally showing a typing indicator.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Mark a message as read",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudMarkRead"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/register": {
+            "post": {
+                "description": "Registers the number for Cloud API with its two-step PIN.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Register the phone number",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/templates": {
+            "get": {
+                "description": "Templates cached from Meta (synced by /cloud/templates/sync and template webhooks).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List templates",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Submits a template for Meta's review. Components are passed through.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a template",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/templates/sync": {
+            "post": {
+                "description": "Pulls every template of the WABA from Meta.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Sync templates",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/templates/{name}/{language}": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Get a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "description": "Edits an existing template; Meta reviews it again.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Update a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Delete a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/instance/cloud/verify": {
+            "post": {
+                "description": "Checks the token and phone number against Meta and subscribes the app to the WABA.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Verify Cloud credentials",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
                         "schema": {
                             "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
                         }
@@ -4147,6 +8674,32 @@ const docTemplate = `{
                 }
             }
         },
+        "/metrics": {
+            "get": {
+                "description": "Prometheus text format. Auth follows METRICS_AUTH: admin (global key, default), loopback or none. No message content, only counts.",
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Server"
+                ],
+                "summary": "Prometheus metrics",
+                "responses": {
+                    "200": {
+                        "description": "metrics in the Prometheus text format",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
         "/newsletter/create": {
             "post": {
                 "description": "Create newsletter",
@@ -4687,6 +9240,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/send/address": {
+            "post": {
+                "description": "Cloud API only, India only (country IN). The answer arrives in data.nfmReply.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Ask for a delivery address",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.AddressMessageStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/send/album": {
             "post": {
                 "description": "Sends 2-30 images/videos as one WhatsApp album. Each item may have its own caption.\n` + "`" + `media` + "`" + ` accepts a URL, a data URI or raw base64. The reply/mentions are attached to the first item.",
@@ -4803,6 +9414,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/send/call-button": {
+            "post": {
+                "description": "Cloud API only: a button that starts a WhatsApp call to the business. payload returns as cta_payload on call webhooks.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Send a call button",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CallButtonStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/send/carousel": {
             "post": {
                 "description": "Send an interactive carousel (multiple swipeable cards). Each card carries its own image or video, body and optional buttons.\n\nCard button ` + "`" + `type` + "`" + ` accepted values (case-insensitive, uppercased internally): ` + "`" + `REPLY` + "`" + ` (default), ` + "`" + `URL` + "`" + `, ` + "`" + `CALL` + "`" + `, ` + "`" + `COPY` + "`" + `.\nThe ` + "`" + `PIX` + "`" + ` button type is NOT supported in carousel cards — use ` + "`" + `/send/button` + "`" + ` for PIX.\n\nIMPORTANT — ` + "`" + `CarouselButtonStruct` + "`" + ` is different from the flat button used in ` + "`" + `/send/button` + "`" + `:\n- URL button: put the link in the ` + "`" + `id` + "`" + ` field (NOT in a ` + "`" + `url` + "`" + ` field).\n- CALL button: put the phone number in the ` + "`" + `id` + "`" + ` field (NOT in a ` + "`" + `phoneNumber` + "`" + ` field).\n- COPY button: put the code to be copied in ` + "`" + `copyCode` + "`" + `.\n- REPLY button: put the payload/callback ID in ` + "`" + `id` + "`" + `.\n\nPer-card combination rules (NOT enforced by the server, but verified in the field):\n- Same WhatsApp Web quirk as ` + "`" + `/send/button` + "`" + `: avoid mixing REPLY with CTA buttons (URL/CALL/COPY) in the same card — mixed sets do not render on Web.\n- Stick to either \"only REPLY\" or \"only CTAs grouped together\" per card.\n\nRequired body fields: ` + "`" + `number` + "`" + `, ` + "`" + `cards` + "`" + ` (at least one). Each card requires ` + "`" + `header` + "`" + ` + ` + "`" + `body` + "`" + `.",
@@ -4861,6 +9530,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/send/catalog": {
+            "post": {
+                "description": "Cloud API only: opens the business catalog.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Send a catalog message",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CatalogStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/send/contact": {
             "post": {
                 "description": "Send a contact message",
@@ -4912,6 +9639,64 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/send/contact-request": {
+            "post": {
+                "description": "Cloud API only: a button that shares the recipient's contact card.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Ask for the recipient's contact",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactRequestStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
                         "schema": {
                             "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
                         }
@@ -5144,6 +9929,64 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/send/location-request": {
+            "post": {
+                "description": "Cloud API only. The answer arrives as a location message.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Ask for the recipient's location",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.LocationRequestStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
                         "schema": {
                             "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
                         }
@@ -5394,6 +10237,122 @@ const docTemplate = `{
                 }
             }
         },
+        "/send/product-list": {
+            "post": {
+                "description": "Cloud API only: several catalog products in sections.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Send a product list",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/send/request-contact-info": {
+            "post": {
+                "description": "Cloud API only: a button that shares the recipient's contact card.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Ask for the recipient's contact",
+                "parameters": [
+                    {
+                        "description": "Message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactRequestStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel, or Cloud window closed",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/send/status/media": {
             "post": {
                 "description": "Send an image or video status to status@broadcast. Supports JSON (URL) or multipart/form-data (file upload)",
@@ -5591,6 +10550,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/send/template": {
+            "post": {
+                "description": "Send an approved WhatsApp Cloud API template. This route is\nunsupported on Baileys instances.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Send Message"
+                ],
+                "summary": "Send a template message",
+                "parameters": [
+                    {
+                        "description": "Template message data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.TemplateStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unsupported on this channel",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/send/text": {
             "post": {
                 "description": "Send a text message",
@@ -5699,6 +10716,26 @@ const docTemplate = `{
                 }
             }
         },
+        "/server/health": {
+            "get": {
+                "description": "Public readiness summary in JSON (counts only), cheap enough for an orchestrator to poll.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Server"
+                ],
+                "summary": "Health check",
+                "responses": {
+                    "200": {
+                        "description": "status and counts; always 200, read the status field",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
         "/server/ok": {
             "get": {
                 "description": "Returns ok when the server is up (public, no apikey)",
@@ -5734,6 +10771,219 @@ const docTemplate = `{
                         "description": "system and messages",
                         "schema": {
                             "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ServerStats"
+                        }
+                    }
+                }
+            }
+        },
+        "/template": {
+            "get": {
+                "description": "Templates cached from Meta (synced by /cloud/templates/sync and template webhooks).",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "List templates",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Submits a template for Meta's review. Components are passed through.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Create a template",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/template/sync": {
+            "post": {
+                "description": "Pulls every template of the WABA from Meta.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Sync templates",
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/template/{name}/{language}": {
+            "put": {
+                "description": "Edits an existing template; Meta reviews it again.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Update a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Delete a template",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "name",
+                        "name": "name",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "language",
+                        "name": "language",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or invalid apikey",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
                         }
                     }
                 }
@@ -6434,6 +11684,50 @@ const docTemplate = `{
                         }
                     }
                 }
+            },
+            "post": {
+                "description": "Save/update a contact in the WhatsApp contact list (app state), asking the\nprimary device to also store it in the system addressbook.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "User"
+                ],
+                "summary": "Save a contact",
+                "parameters": [
+                    {
+                        "description": "Contact data",
+                        "name": "message",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_user_service.SaveContactStruct"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope"
+                        }
+                    },
+                    "400": {
+                        "description": "Error on validation",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
             }
         },
         "/user/info": {
@@ -6932,6 +12226,259 @@ const docTemplate = `{
                     }
                 }
             }
+        },
+        "/webhook/cloud": {
+            "get": {
+                "description": "Meta's GET challenge. Public: Meta calls it when the webhook is configured.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Verify the Meta webhook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "hub.mode",
+                        "name": "hub.mode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "hub.verify_token",
+                        "name": "hub.verify_token",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "hub.challenge",
+                        "name": "hub.challenge",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "the hub.challenge",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Bad token or signature",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Public, authenticated by X-Hub-Signature-256 with the app secret. Unknown fields are stored and answered with 200.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Receive Meta webhooks",
+                "parameters": [
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "accepted",
+                        "schema": {
+                            "type": "object"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Bad token or signature",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook/cloud/flows/{instanceId}": {
+            "post": {
+                "description": "Public, called by Meta with an encrypted, signed payload. CLOUD_FLOWS=true.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API Flows"
+                ],
+                "summary": "Flow data exchange callback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "instanceId",
+                        "name": "instanceId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "success",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/webhook/cloud/{appId}": {
+            "get": {
+                "description": "Meta's GET challenge. Public: Meta calls it when the webhook is configured.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Verify the Meta webhook",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "hub.mode",
+                        "name": "hub.mode",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "hub.verify_token",
+                        "name": "hub.verify_token",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "hub.challenge",
+                        "name": "hub.challenge",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "appId",
+                        "name": "appId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "the hub.challenge",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Bad token or signature",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "description": "Public, authenticated by X-Hub-Signature-256 with the app secret. Unknown fields are stored and answered with 200.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Cloud API"
+                ],
+                "summary": "Receive Meta webhooks",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "appId",
+                        "name": "appId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Request body",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "accepted",
+                        "schema": {
+                            "type": "object"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Bad token or signature",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse"
+                        }
+                    }
+                }
+            }
         }
     },
     "definitions": {
@@ -7054,6 +12601,88 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_felipeestevanatto_wamux_pkg_cloud.BusinessProfile": {
+            "type": "object",
+            "properties": {
+                "about": {
+                    "type": "string"
+                },
+                "address": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "profilePictureUrl": {
+                    "type": "string"
+                },
+                "vertical": {
+                    "type": "string"
+                },
+                "websites": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput": {
+            "type": "object",
+            "properties": {
+                "accessToken": {
+                    "type": "string"
+                },
+                "appId": {
+                    "type": "string"
+                },
+                "businessId": {
+                    "type": "string"
+                },
+                "displayPhoneNumber": {
+                    "type": "string"
+                },
+                "enforceWindow": {
+                    "type": "boolean"
+                },
+                "phoneNumberId": {
+                    "type": "string"
+                },
+                "tokenExpiresAt": {
+                    "type": "string"
+                },
+                "wabaId": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_cloud.EmbeddedOptions": {
+            "type": "object",
+            "properties": {
+                "coexistence": {
+                    "description": "Coexistence onboards a number already in use with the WhatsApp Business\napp, keeping the app working next to the API.",
+                    "type": "boolean"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "components": {},
+                "language": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
         "github_com_felipeestevanatto_wamux_pkg_community_service.AddParticipantStruct": {
             "type": "object",
             "properties": {
@@ -7170,6 +12799,262 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudAction": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "example": "approve"
+                },
+                "extra": {
+                    "type": "object",
+                    "additionalProperties": true
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudApp": {
+            "type": "object",
+            "properties": {
+                "appId": {
+                    "type": "string",
+                    "example": "1234567890"
+                },
+                "appSecret": {
+                    "type": "string",
+                    "example": "app-secret"
+                },
+                "graphVersion": {
+                    "type": "string",
+                    "example": "v27.0"
+                },
+                "verifyToken": {
+                    "type": "string",
+                    "example": "my-verify-token"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCatalog": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "example": "Main catalog"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCoexistenceSync": {
+            "type": "object",
+            "properties": {
+                "types": {
+                    "description": "contacts and/or history; both when omitted.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "contacts",
+                        "history"
+                    ]
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData": {
+            "type": "object",
+            "properties": {
+                "data": {}
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudEmbeddedSelect": {
+            "type": "object",
+            "properties": {
+                "phoneNumberId": {
+                    "type": "string",
+                    "example": "112233445566778"
+                },
+                "state": {
+                    "type": "string",
+                    "example": "b5f0..."
+                },
+                "wabaId": {
+                    "type": "string",
+                    "example": "102030405060708"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudFlowSend": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "Book your appointment"
+                },
+                "flowAction": {
+                    "type": "string",
+                    "example": "navigate"
+                },
+                "flowActionPayload": {},
+                "flowCta": {
+                    "type": "string",
+                    "example": "Book"
+                },
+                "flowMessageVersion": {
+                    "type": "string",
+                    "example": "3"
+                },
+                "flowToken": {
+                    "type": "string"
+                },
+                "footer": {
+                    "type": "string"
+                },
+                "header": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudGroupCreate": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string",
+                    "example": "Customer support group"
+                },
+                "participants": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "5511999999999"
+                    ]
+                },
+                "subject": {
+                    "type": "string",
+                    "example": "Support"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudImage": {
+            "type": "object",
+            "properties": {
+                "image": {
+                    "type": "string",
+                    "example": "https://example.com/logo.jpg"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudMarkRead": {
+            "type": "object",
+            "properties": {
+                "messageId": {
+                    "type": "string",
+                    "example": "wamid.HBgM..."
+                },
+                "typing": {
+                    "description": "Also shows \"typing...\" to the user until the next message (up to 25 s).",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudParticipants": {
+            "type": "object",
+            "properties": {
+                "participants": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "5511999999999"
+                    ]
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin": {
+            "type": "object",
+            "properties": {
+                "pin": {
+                    "type": "string",
+                    "example": "123456"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudReconcile": {
+            "type": "object",
+            "properties": {
+                "newBsuid": {
+                    "type": "string",
+                    "example": "US.222"
+                },
+                "oldBsuid": {
+                    "type": "string",
+                    "example": "US.111"
+                },
+                "parentBsuid": {
+                    "type": "string"
+                },
+                "waId": {
+                    "type": "string",
+                    "example": "5511999999999"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudRequestCode": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "type": "string",
+                    "example": "pt_BR"
+                },
+                "method": {
+                    "type": "string",
+                    "enum": [
+                        "SMS",
+                        "VOICE"
+                    ],
+                    "example": "SMS"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudSend": {
+            "type": "object",
+            "properties": {
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "waId": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "wamid": {
+                    "type": "string",
+                    "example": "wamid.HBgM..."
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_docmodels.CloudVerifyCode": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "123456"
+                }
+            }
+        },
         "github_com_felipeestevanatto_wamux_pkg_docmodels.Community": {
             "type": "object",
             "properties": {
@@ -7222,6 +13107,10 @@ const docTemplate = `{
                 "Name": {
                     "type": "string",
                     "example": "Minha Instancia"
+                },
+                "channel": {
+                    "type": "string",
+                    "example": "WHATSAPP-BUSINESS"
                 }
             }
         },
@@ -7543,6 +13432,10 @@ const docTemplate = `{
                     "type": "boolean",
                     "example": false
                 },
+                "integration": {
+                    "type": "string",
+                    "example": "WHATSAPP-BAILEYS"
+                },
                 "jid": {
                     "type": "string",
                     "example": "5511999999999:7@s.whatsapp.net"
@@ -7755,6 +13648,13 @@ const docTemplate = `{
                 },
                 "Message": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageBody"
+                },
+                "channel": {
+                    "type": "string",
+                    "example": "cloud"
+                },
+                "cloud": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudSend"
                 }
             }
         },
@@ -8719,7 +14619,13 @@ const docTemplate = `{
                 "advancedSettings": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_instance_model.AdvancedSettings"
                 },
+                "cloud": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput"
+                },
                 "instanceId": {
+                    "type": "string"
+                },
+                "integration": {
                     "type": "string"
                 },
                 "name": {
@@ -9331,6 +15237,54 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.AddressMessageStruct": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "Please confirm your delivery address"
+                },
+                "country": {
+                    "description": "Country code; Meta supports only IN.",
+                    "type": "string",
+                    "example": "IN"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "919999999999"
+                },
+                "quoted": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
+                "savedAddresses": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    }
+                },
+                "validationErrors": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "values": {
+                    "type": "object",
+                    "additionalProperties": {}
+                }
+            }
+        },
         "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.AlbumContainer": {
             "type": "object",
             "properties": {
@@ -9581,6 +15535,14 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
                 "title": {
                     "description": "Header title (required).",
                     "type": "string",
@@ -9590,6 +15552,48 @@ const docTemplate = `{
                     "description": "Optional video URL used as header for reply-only buttons.",
                     "type": "string",
                     "example": "https://example.com/header.mp4"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CallButtonStruct": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "Talk to our team"
+                },
+                "displayText": {
+                    "description": "Button label, at most 20 characters. Meta's default is \"Call Now\".",
+                    "type": "string",
+                    "example": "Call us"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "payload": {
+                    "description": "Returned as cta_payload on the calls webhook when the call starts.",
+                    "type": "string",
+                    "example": "order-123"
+                },
+                "quoted": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
+                "ttlMinutes": {
+                    "description": "How long the button works, 1 to 43200 minutes. Meta's default is 7 days.",
+                    "type": "integer",
+                    "example": 1440
                 }
             }
         },
@@ -9746,6 +15750,84 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CatalogStruct": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "Confira nosso catalogo"
+                },
+                "footer": {
+                    "type": "string",
+                    "example": "WaMux"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3EB0A1B2C3D4E5F6A7B8C9"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "quoted": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
+                "thumbnailProductRetailerId": {
+                    "type": "string",
+                    "example": "SKU-001"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CloudSendInfo": {
+            "type": "object",
+            "properties": {
+                "recipient": {
+                    "type": "string"
+                },
+                "waId": {
+                    "type": "string"
+                },
+                "wamid": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactRequestStruct": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "Compartilhe um contato"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3EB0A1B2C3D4E5F6A7B8C9"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "quoted": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                }
+            }
+        },
         "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactStruct": {
             "type": "object",
             "properties": {
@@ -9780,6 +15862,14 @@ const docTemplate = `{
                 },
                 "quoted": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
                 },
                 "vcard": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_utils.VCardStruct"
@@ -9936,6 +16026,14 @@ const docTemplate = `{
                 "quoted": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
                 },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
                 "text": {
                     "type": "string",
                     "example": "Confira nossa loja: https://example.com"
@@ -10011,6 +16109,14 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
                 "sections": {
                     "description": "Sections with rows. At least one section with one row is required.",
                     "type": "array",
@@ -10022,6 +16128,33 @@ const docTemplate = `{
                     "description": "Header title (required).",
                     "type": "string",
                     "example": "Nossos planos"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.LocationRequestStruct": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "Where should we deliver?"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "quoted": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
                 }
             }
         },
@@ -10075,6 +16208,14 @@ const docTemplate = `{
                 },
                 "quoted": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
                 }
             }
         },
@@ -10130,6 +16271,14 @@ const docTemplate = `{
                 "quoted": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
                 },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                },
                 "type": {
                     "type": "string",
                     "example": "image"
@@ -10147,6 +16296,18 @@ const docTemplate = `{
         "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.MessageSendStruct": {
             "type": "object",
             "properties": {
+                "channel": {
+                    "description": "Channel is additive: \"baileys\" or \"cloud\".",
+                    "type": "string"
+                },
+                "cloud": {
+                    "description": "Cloud carries the Graph message id and BSUID/phone actually used.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CloudSendInfo"
+                        }
+                    ]
+                },
                 "info": {
                     "$ref": "#/definitions/types.MessageInfo"
                 },
@@ -10214,6 +16375,65 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListSection": {
+            "type": "object",
+            "properties": {
+                "productRetailerIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "SKU-1",
+                        "SKU-2"
+                    ]
+                },
+                "title": {
+                    "type": "string",
+                    "example": "Featured"
+                }
+            }
+        },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListStruct": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string"
+                },
+                "catalogId": {
+                    "type": "string",
+                    "example": "9876543210"
+                },
+                "footer": {
+                    "type": "string"
+                },
+                "header": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "quoted": {
+                    "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string"
+                },
+                "recipientType": {
+                    "type": "string"
+                },
+                "sections": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListSection"
+                    }
+                }
+            }
+        },
         "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductStruct": {
             "type": "object",
             "properties": {
@@ -10225,6 +16445,11 @@ const docTemplate = `{
                     "description": "Catalog owner JID. When empty, the instance's own JID is used.",
                     "type": "string",
                     "example": "5511999999999@s.whatsapp.net"
+                },
+                "catalogId": {
+                    "description": "CatalogId is the Meta catalog that owns the product. Required by Cloud.",
+                    "type": "string",
+                    "example": "9876543210"
                 },
                 "currency": {
                     "type": "string",
@@ -10286,8 +16511,21 @@ const docTemplate = `{
                     "type": "string",
                     "example": "1234567890123456"
                 },
+                "productRetailerId": {
+                    "description": "ProductRetailerId is the retailer/SKU id used by Cloud product messages.",
+                    "type": "string",
+                    "example": "SKU-001"
+                },
                 "quoted": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
                 },
                 "retailerId": {
                     "type": "string",
@@ -10412,6 +16650,44 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.TemplateStruct": {
+            "type": "object",
+            "properties": {
+                "components": {},
+                "id": {
+                    "type": "string"
+                },
+                "language": {
+                    "type": "string",
+                    "example": "en_US"
+                },
+                "marketingMessages": {
+                    "description": "Cloud only: send a marketing template through Meta's Marketing Messages\nAPI, which optimises delivery. productPolicy is CLOUD_API_FALLBACK\n(default) or STRICT.",
+                    "type": "boolean",
+                    "example": false
+                },
+                "name": {
+                    "type": "string",
+                    "example": "order_update"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "5511999999999"
+                },
+                "productPolicy": {
+                    "type": "string",
+                    "example": "CLOUD_API_FALLBACK"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
+                }
+            }
+        },
         "github_com_felipeestevanatto_wamux_pkg_sendMessage_service.TextStruct": {
             "type": "object",
             "properties": {
@@ -10450,6 +16726,14 @@ const docTemplate = `{
                 },
                 "quoted": {
                     "$ref": "#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct"
+                },
+                "recipient": {
+                    "type": "string",
+                    "example": "US.13491208655302741918"
+                },
+                "recipientType": {
+                    "type": "string",
+                    "example": "individual"
                 },
                 "text": {
                     "type": "string",
@@ -11023,14 +17307,6 @@ const docTemplate = `{
             "x-enum-comments": {
                 "EditAttributeAdminEdit": "only used in newsletters"
             },
-            "x-enum-descriptions": [
-                "",
-                "",
-                "",
-                "only used in newsletters",
-                "",
-                ""
-            ],
             "x-enum-varnames": [
                 "EditAttributeEmpty",
                 "EditAttributeMessageEdit",
@@ -11044,16 +17320,13 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "device": {
-                    "type": "integer",
-                    "format": "int32"
+                    "type": "integer"
                 },
                 "integrator": {
-                    "type": "integer",
-                    "format": "int32"
+                    "type": "integer"
                 },
                 "rawAgent": {
-                    "type": "integer",
-                    "format": "int32"
+                    "type": "integer"
                 },
                 "server": {
                     "type": "string"
@@ -11404,7 +17677,6 @@ const docTemplate = `{
         },
         "waAICommon.AISubscriptionRequestType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -11450,7 +17722,6 @@ const docTemplate = `{
         },
         "waAICommon.AIThreadInfo_AIThreadClientInfo_AIThreadType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -11498,7 +17769,6 @@ const docTemplate = `{
         },
         "waAICommon.BotAgeCollectionMetadata_AgeCollectionType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -11543,7 +17813,6 @@ const docTemplate = `{
         },
         "waAICommon.BotCapabilityMetadata_BotCapabilityType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -11753,7 +18022,6 @@ const docTemplate = `{
         },
         "waAICommon.BotDocumentMessageMetadata_DocumentPluginType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -11791,7 +18059,6 @@ const docTemplate = `{
         },
         "waAICommon.BotFeedbackMessage_BotFeedbackKind": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -11829,7 +18096,6 @@ const docTemplate = `{
         },
         "waAICommon.BotFeedbackMessage_ReportKind": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -12001,7 +18267,6 @@ const docTemplate = `{
         },
         "waAICommon.BotImagineMetadata_ImagineType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12036,7 +18301,6 @@ const docTemplate = `{
         },
         "waAICommon.BotInfrastructureDiagnostics_BotBackend": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -12070,7 +18334,6 @@ const docTemplate = `{
         },
         "waAICommon.BotLinkedAccount_BotLinkedAccountType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0
             ],
@@ -12126,7 +18389,6 @@ const docTemplate = `{
         },
         "waAICommon.BotMediaMetadata_OrientationType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -12204,7 +18466,6 @@ const docTemplate = `{
         },
         "waAICommon.BotMessageOrigin_BotMessageOriginType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -12373,7 +18634,6 @@ const docTemplate = `{
         },
         "waAICommon.BotMetricsEntryPoint": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12499,7 +18759,6 @@ const docTemplate = `{
         },
         "waAICommon.BotMetricsThreadEntryPoint": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -12534,7 +18793,6 @@ const docTemplate = `{
         },
         "waAICommon.BotModeSelectionMetadata_BotUserSelectionMode": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -12560,7 +18818,6 @@ const docTemplate = `{
         },
         "waAICommon.BotModelMetadata_ModelType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12574,7 +18831,6 @@ const docTemplate = `{
         },
         "waAICommon.BotModelMetadata_PremiumModelStatus": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12629,7 +18885,6 @@ const docTemplate = `{
         },
         "waAICommon.BotPluginMetadata_PluginType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12643,7 +18898,6 @@ const docTemplate = `{
         },
         "waAICommon.BotPluginMetadata_SearchProvider": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12739,7 +18993,6 @@ const docTemplate = `{
         },
         "waAICommon.BotProgressIndicatorMetadata_BotPlanningStepMetadata_BotPlanningSearchSourcesMetadata_BotPlanningSearchSourceProvider": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12772,7 +19025,6 @@ const docTemplate = `{
         },
         "waAICommon.BotProgressIndicatorMetadata_BotPlanningStepMetadata_BotSearchSourceProvider": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12788,7 +19040,6 @@ const docTemplate = `{
         },
         "waAICommon.BotProgressIndicatorMetadata_BotPlanningStepMetadata_PlanningStepStatus": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12815,7 +19066,6 @@ const docTemplate = `{
         },
         "waAICommon.BotPromotionMessageMetadata_BotPromotionType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -12884,7 +19134,6 @@ const docTemplate = `{
         },
         "waAICommon.BotQuotaMetadata_BotFeatureQuotaMetadata_BotFeatureType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -12916,7 +19165,6 @@ const docTemplate = `{
         },
         "waAICommon.BotReminderMetadata_ReminderAction": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -12932,7 +19180,6 @@ const docTemplate = `{
         },
         "waAICommon.BotReminderMetadata_ReminderFrequency": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -13008,7 +19255,6 @@ const docTemplate = `{
         },
         "waAICommon.BotSessionSource": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13049,8 +19295,7 @@ const docTemplate = `{
                     "items": {
                         "type": "array",
                         "items": {
-                            "type": "integer",
-                            "format": "int32"
+                            "type": "integer"
                         }
                     }
                 },
@@ -13076,7 +19321,6 @@ const docTemplate = `{
         },
         "waAICommon.BotSignatureVerificationUseCaseProof_BotSignatureUseCase": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13147,7 +19391,6 @@ const docTemplate = `{
         },
         "waAICommon.BotSourcesMetadata_BotSourceItem_SourceProvider": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13376,7 +19619,6 @@ const docTemplate = `{
         },
         "waAICommon.SessionTransparencyType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -13413,7 +19655,6 @@ const docTemplate = `{
         },
         "waAICommonDeprecated.AIRichResponseCodeMetadata_AIRichResponseCodeHighlightType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13455,7 +19696,6 @@ const docTemplate = `{
         },
         "waAICommonDeprecated.AIRichResponseContentItemsMetadata_ContentType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -13484,7 +19724,6 @@ const docTemplate = `{
         },
         "waAICommonDeprecated.AIRichResponseDynamicMetadata_AIRichResponseDynamicMetadataType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13543,7 +19782,6 @@ const docTemplate = `{
         },
         "waAICommonDeprecated.AIRichResponseInlineImageMetadata_AIRichResponseImageAlignment": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13649,7 +19887,6 @@ const docTemplate = `{
         },
         "waAICommonDeprecated.AIRichResponseMessageType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -13696,7 +19933,6 @@ const docTemplate = `{
         },
         "waAICommonDeprecated.AIRichResponseSubMessageType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13752,7 +19988,6 @@ const docTemplate = `{
         },
         "waAdv.ADVEncryptionType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -13772,7 +20007,6 @@ const docTemplate = `{
         },
         "waAea.NonE2EEAttestation_AccountType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -13820,7 +20054,6 @@ const docTemplate = `{
         },
         "waCommon.LimitSharing_Trigger": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14175,7 +20408,6 @@ const docTemplate = `{
         },
         "waE2E.BCallMessage_MediaType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14268,7 +20500,6 @@ const docTemplate = `{
         },
         "waE2E.ButtonsMessage_Button_Type": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14282,7 +20513,6 @@ const docTemplate = `{
         },
         "waE2E.ButtonsMessage_HeaderType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14321,7 +20551,6 @@ const docTemplate = `{
         },
         "waE2E.ButtonsResponseMessage_Type": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -14406,7 +20635,6 @@ const docTemplate = `{
         },
         "waE2E.CallLogMessage_CallOutcome": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14441,7 +20669,6 @@ const docTemplate = `{
         },
         "waE2E.CallLogMessage_CallType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14514,7 +20741,6 @@ const docTemplate = `{
         },
         "waE2E.CloudAPIThreadControlNotification_CloudAPIThreadControl": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14586,7 +20812,6 @@ const docTemplate = `{
         },
         "waE2E.ConditionalRevealMessage_ConditionalRevealMessageType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -14894,7 +21119,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_AdReplyInfo_MediaType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14937,7 +21161,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_BusinessInteractionPills_EntryPoint": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -14968,7 +21191,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_BusinessInteractionPills_PillType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15027,7 +21249,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_CrossAppSource": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15212,7 +21433,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_ExternalAdReplyInfo_AdType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -15224,7 +21444,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_ExternalAdReplyInfo_MediaType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15258,7 +21477,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_ForwardOrigin": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15301,7 +21519,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_ForwardedNewsletterMessageInfo_ContentType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -15323,7 +21540,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_PairedMediaType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15383,7 +21599,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_QuotedType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -15395,7 +21610,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_StatusAttributionType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15430,7 +21644,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_StatusAudienceMetadata_AudienceType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15446,7 +21659,6 @@ const docTemplate = `{
         },
         "waE2E.ContextInfo_StatusSourceType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15557,7 +21769,6 @@ const docTemplate = `{
         },
         "waE2E.DisappearingMode_Initiator": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15573,7 +21784,6 @@ const docTemplate = `{
         },
         "waE2E.DisappearingMode_Trigger": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -15856,7 +22066,6 @@ const docTemplate = `{
         },
         "waE2E.EventInviteMessage_EventStatus": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16038,7 +22247,6 @@ const docTemplate = `{
         },
         "waE2E.ExtendedTextMessage_FontType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16062,7 +22270,6 @@ const docTemplate = `{
         },
         "waE2E.ExtendedTextMessage_InviteLinkGroupType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16078,7 +22285,6 @@ const docTemplate = `{
         },
         "waE2E.ExtendedTextMessage_PreviewType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16169,7 +22375,6 @@ const docTemplate = `{
         },
         "waE2E.GroupInviteMessage_GroupType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -16364,7 +22569,6 @@ const docTemplate = `{
         },
         "waE2E.HistorySyncType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16537,7 +22741,6 @@ const docTemplate = `{
         },
         "waE2E.ImageMessage_ImageSourceType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16561,7 +22764,6 @@ const docTemplate = `{
         },
         "waE2E.InsightDeliveryState": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16602,7 +22804,6 @@ const docTemplate = `{
         },
         "waE2E.InteractiveAnnotation_StatusLinkType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -16726,7 +22927,6 @@ const docTemplate = `{
         },
         "waE2E.InteractiveResponseMessage_Body_Format": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -16785,7 +22985,6 @@ const docTemplate = `{
         },
         "waE2E.InvoiceMessage_AttachmentType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -16811,7 +23010,6 @@ const docTemplate = `{
         },
         "waE2E.KeepType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16871,7 +23069,6 @@ const docTemplate = `{
         },
         "waE2E.LinkPreviewMetadata_SocialMediaPostType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -16923,7 +23120,6 @@ const docTemplate = `{
         },
         "waE2E.ListMessage_ListType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -17038,7 +23234,6 @@ const docTemplate = `{
         },
         "waE2E.ListResponseMessage_ListType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -17209,7 +23404,6 @@ const docTemplate = `{
         },
         "waE2E.MediaKeyDomain": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -17650,7 +23844,6 @@ const docTemplate = `{
         },
         "waE2E.MessageAssociation_AssociationType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -17797,7 +23990,6 @@ const docTemplate = `{
         },
         "waE2E.MessageContextInfo_MessageAddonExpiryType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2
@@ -18077,7 +24269,6 @@ const docTemplate = `{
         },
         "waE2E.OrderMessage_OrderStatus": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -18091,7 +24282,6 @@ const docTemplate = `{
         },
         "waE2E.OrderMessage_OrderSurface": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1
             ],
@@ -18165,7 +24355,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentBackground_Type": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -18206,7 +24395,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentDetailsMessage_ServiceType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -18218,7 +24406,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentDetailsMessage_Status": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -18264,7 +24451,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentInviteMessage_InviteType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -18276,7 +24462,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentInviteMessage_ServiceType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -18324,7 +24509,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentLinkMetadata_PaymentLinkHeader_PaymentLinkHeaderType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -18376,7 +24560,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentReminderMessage_ReminderFrequency": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -18394,7 +24577,6 @@ const docTemplate = `{
         },
         "waE2E.PaymentReminderMessage_ReminderStatus": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -18525,7 +24707,6 @@ const docTemplate = `{
         },
         "waE2E.PeerDataOperationRequestMessage_GalaxyFlowAction_GalaxyFlowActionType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2
@@ -18583,7 +24764,6 @@ const docTemplate = `{
         },
         "waE2E.PeerDataOperationRequestMessage_HistorySyncOnDemandRequest_Mode": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -18830,7 +25010,6 @@ const docTemplate = `{
         },
         "waE2E.PeerDataOperationRequestResponseMessage_PeerDataOperationResult_FullHistorySyncOnDemandResponseCode": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -18874,7 +25053,6 @@ const docTemplate = `{
         },
         "waE2E.PeerDataOperationRequestResponseMessage_PeerDataOperationResult_HistorySyncChunkRetryResponseCode": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1,
                 2,
@@ -19011,7 +25189,6 @@ const docTemplate = `{
         },
         "waE2E.PeerDataOperationRequestType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19065,7 +25242,6 @@ const docTemplate = `{
         },
         "waE2E.PinInChatMessage_Type": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19087,7 +25263,6 @@ const docTemplate = `{
         },
         "waE2E.PlaceholderMessage_PlaceholderType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0
             ],
@@ -19128,7 +25303,6 @@ const docTemplate = `{
         },
         "waE2E.PollContentType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19245,7 +25419,6 @@ const docTemplate = `{
         },
         "waE2E.PollType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -19323,7 +25496,6 @@ const docTemplate = `{
         },
         "waE2E.ProcessedVideo_VideoQuality": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19539,7 +25711,6 @@ const docTemplate = `{
         },
         "waE2E.ProtocolMessage_Type": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 3,
@@ -19673,7 +25844,6 @@ const docTemplate = `{
         },
         "waE2E.RequestLocationUpdateMessage_UpdateType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -19733,7 +25903,6 @@ const docTemplate = `{
         },
         "waE2E.RequestWelcomeMessageMetadata_LocalChatState": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -19745,7 +25914,6 @@ const docTemplate = `{
         },
         "waE2E.RequestWelcomeMessageMetadata_WelcomeTrigger": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -19779,7 +25947,6 @@ const docTemplate = `{
         },
         "waE2E.ScheduledCallCreationMessage_CallType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19804,7 +25971,6 @@ const docTemplate = `{
         },
         "waE2E.ScheduledCallEditMessage_EditType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -19842,7 +26008,6 @@ const docTemplate = `{
         },
         "waE2E.SecretEncryptedMessage_SecretEncType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19929,7 +26094,6 @@ const docTemplate = `{
         },
         "waE2E.SharedDeviceContactHashKey_Kind": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -19986,7 +26150,6 @@ const docTemplate = `{
         },
         "waE2E.SplitPaymentParticipant_SplitPaymentStatus": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -20017,7 +26180,6 @@ const docTemplate = `{
         },
         "waE2E.StatusLinkPreviewMetadata_Style": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20047,7 +26209,6 @@ const docTemplate = `{
         },
         "waE2E.StatusNotificationMessage_StatusNotificationType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20096,7 +26257,6 @@ const docTemplate = `{
         },
         "waE2E.StatusQuotedMessage_StatusQuotedMessageType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 1
             ],
@@ -20120,7 +26280,6 @@ const docTemplate = `{
         },
         "waE2E.StatusStickerInteractionMessage_StatusStickerType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -20339,7 +26498,6 @@ const docTemplate = `{
         },
         "waE2E.StickerPackMessage_StickerPackOrigin": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20444,7 +26602,6 @@ const docTemplate = `{
         },
         "waE2E.ThreadID_ThreadType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20642,7 +26799,6 @@ const docTemplate = `{
         },
         "waE2E.VideoMessage_Attribution": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20658,7 +26814,6 @@ const docTemplate = `{
         },
         "waE2E.VideoMessage_VideoSourceType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -20684,7 +26839,6 @@ const docTemplate = `{
         },
         "waE2E.VpcRequestMessage_ScopeHint": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20704,7 +26858,6 @@ const docTemplate = `{
         },
         "waE2E.WebLinkRenderConfig": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -20716,7 +26869,6 @@ const docTemplate = `{
         },
         "waMmsRetry.MediaRetryNotification_ResultType": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,
@@ -20785,7 +26937,6 @@ const docTemplate = `{
         },
         "waServerSync.SyncdMutation_SyncdOperation": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1
@@ -20822,7 +26973,6 @@ const docTemplate = `{
         },
         "waStatusAttributions.StatusAttribution_Type": {
             "type": "integer",
-            "format": "int32",
             "enum": [
                 0,
                 1,

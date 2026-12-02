@@ -5,6 +5,8 @@ package handler
 
 import (
 	"errors"
+	_ "github.com/felipeestevanatto/wamux/pkg/docmodels"
+	user_service "github.com/felipeestevanatto/wamux/pkg/user/service"
 	"io"
 	"net/http"
 	"strconv"
@@ -78,6 +80,19 @@ func (h *Handler) RegisterPublicFeatureRoutes(eng *gin.Engine) {
 	}
 }
 
+// @Summary Verify the Meta webhook
+// @Description Meta's GET challenge. Public: Meta calls it when the webhook is configured.
+// @Tags Cloud API
+// @Produce json
+// @Param hub.mode query string false "hub.mode"
+// @Param hub.verify_token query string false "hub.verify_token"
+// @Param hub.challenge query string false "hub.challenge"
+// @Param appId path string true "appId"
+// @Success 200 {string} string "the hub.challenge"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 403 {object} docmodels.ErrorResponse "Bad token or signature"
+// @Router /webhook/cloud [get]
+// @Router /webhook/cloud/{appId} [get]
 func (h *Handler) WebhookVerify(c *gin.Context) {
 	mode := c.Query("hub.mode")
 	token := c.Query("hub.verify_token")
@@ -100,6 +115,18 @@ func (h *Handler) WebhookVerify(c *gin.Context) {
 	c.String(http.StatusOK, challenge)
 }
 
+// @Summary Receive Meta webhooks
+// @Description Public, authenticated by X-Hub-Signature-256 with the app secret. Unknown fields are stored and answered with 200.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param appId path string true "appId"
+// @Param body body object true "Request body"
+// @Success 200 {object} object "accepted"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 403 {object} docmodels.ErrorResponse "Bad token or signature"
+// @Router /webhook/cloud [post]
+// @Router /webhook/cloud/{appId} [post]
 func (h *Handler) WebhookReceive(c *gin.Context) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -132,6 +159,14 @@ func (h *Handler) WebhookReceive(c *gin.Context) {
 	}
 }
 
+// @Summary List Meta apps
+// @Description Global key. Secrets are never returned.
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/apps [get]
 func (h *Handler) ListApps(c *gin.Context) {
 	apps, err := h.svc.Repository().ListApps()
 	if err != nil {
@@ -141,6 +176,18 @@ func (h *Handler) ListApps(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": apps})
 }
 
+// @Summary Save a Meta app
+// @Description Global key. Stores the app secret and verify token encrypted.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param appId path string true "appId"
+// @Param body body docmodels.CloudApp true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/apps [post]
+// @Router /cloud/apps/{appId} [put]
 func (h *Handler) SaveApp(c *gin.Context) {
 	var in struct {
 		AppID        string `json:"appId"`
@@ -166,6 +213,15 @@ func (h *Handler) SaveApp(c *gin.Context) {
 	}})
 }
 
+// @Summary Delete a Meta app
+// @Description Global key.
+// @Tags Cloud API
+// @Produce json
+// @Param appId path string true "appId"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/apps/{appId} [delete]
 func (h *Handler) DeleteApp(c *gin.Context) {
 	appID := c.Param("appId")
 	if err := h.svc.DeleteApp(appID); err != nil {
@@ -176,6 +232,15 @@ func (h *Handler) DeleteApp(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Get Cloud credentials
+// @Description Non-secret credential status of the instance; the token is never returned.
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/credentials [get]
+// @Router /cloud/credentials [get]
 func (h *Handler) GetCredentials(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -185,6 +250,17 @@ func (h *Handler) GetCredentials(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": h.svc.CredentialSummary(inst)})
 }
 
+// @Summary Set Cloud credentials
+// @Description Write-only: stores the WABA, phone number id and access token (encrypted).
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body cloud_service.CredentialsInput true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/credentials [put]
+// @Router /cloud/credentials [put]
 func (h *Handler) SetCredentials(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -206,6 +282,15 @@ func (h *Handler) SetCredentials(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success", "data": h.svc.CredentialSummary(inst)})
 }
 
+// @Summary Verify Cloud credentials
+// @Description Checks the token and phone number against Meta and subscribes the app to the WABA.
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/verify [post]
+// @Router /cloud/verify [post]
 func (h *Handler) Verify(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -220,6 +305,17 @@ func (h *Handler) Verify(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": status})
 }
 
+// @Summary Register the phone number
+// @Description Registers the number for Cloud API with its two-step PIN.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudPin true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/register [post]
+// @Router /cloud/register [post]
 func (h *Handler) Register(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -242,6 +338,17 @@ func (h *Handler) Register(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": status})
 }
 
+// @Summary Mark a message as read
+// @Description Marks a received message as read, optionally showing a typing indicator.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudMarkRead true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/read [post]
+// @Router /cloud/read [post]
 func (h *Handler) MarkRead(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -263,6 +370,15 @@ func (h *Handler) MarkRead(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Cloud diagnostics
+// @Description Checks token, registration, webhook subscription and recent webhooks.
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/diagnostics [get]
+// @Router /cloud/diagnostics [get]
 func (h *Handler) Diagnostics(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -277,6 +393,16 @@ func (h *Handler) Diagnostics(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": diag})
 }
 
+// @Summary List templates
+// @Description Templates cached from Meta (synced by /cloud/templates/sync and template webhooks).
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/templates [get]
+// @Router /cloud/templates [get]
+// @Router /template [get]
 func (h *Handler) ListTemplates(c *gin.Context) {
 	inst, _ := c.MustGet("instance").(*instance_model.Instance)
 	items, err := h.svc.ListTemplates(inst)
@@ -287,6 +413,16 @@ func (h *Handler) ListTemplates(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Sync templates
+// @Description Pulls every template of the WABA from Meta.
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/templates/sync [post]
+// @Router /cloud/templates/sync [post]
+// @Router /template/sync [post]
 func (h *Handler) SyncTemplates(c *gin.Context) {
 	inst, _ := c.MustGet("instance").(*instance_model.Instance)
 	items, err := h.svc.SyncTemplates(inst)
@@ -297,6 +433,18 @@ func (h *Handler) SyncTemplates(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Create a template
+// @Description Submits a template for Meta's review. Components are passed through.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body cloud_service.TemplateInput true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/templates [post]
+// @Router /cloud/templates [post]
+// @Router /template [post]
 func (h *Handler) CreateTemplate(c *gin.Context) {
 	inst, _ := c.MustGet("instance").(*instance_model.Instance)
 	var in cloud_service.TemplateInput
@@ -313,6 +461,20 @@ func (h *Handler) CreateTemplate(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Update a template
+// @Description Edits an existing template; Meta reviews it again.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param name path string true "name"
+// @Param language path string true "language"
+// @Param body body cloud_service.TemplateInput true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/templates/{name}/{language} [put]
+// @Router /cloud/templates/{name}/{language} [put]
+// @Router /template/{name}/{language} [put]
 func (h *Handler) UpdateTemplate(c *gin.Context) {
 	inst, _ := c.MustGet("instance").(*instance_model.Instance)
 	var in cloud_service.TemplateInput
@@ -328,6 +490,17 @@ func (h *Handler) UpdateTemplate(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Delete a template
+// @Tags Cloud API
+// @Produce json
+// @Param name path string true "name"
+// @Param language path string true "language"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/templates/{name}/{language} [delete]
+// @Router /cloud/templates/{name}/{language} [delete]
+// @Router /template/{name}/{language} [delete]
 func (h *Handler) DeleteTemplate(c *gin.Context) {
 	inst, _ := c.MustGet("instance").(*instance_model.Instance)
 	if err := h.svc.DeleteTemplate(inst, c.Param("name"), c.Param("language")); err != nil {
@@ -362,6 +535,16 @@ func writeError(c *gin.Context, err error) {
 	c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 }
 
+// @Summary Get a Cloud contact
+// @Description A contact with its identity history (phone number, BSUIDs).
+// @Tags Cloud API
+// @Produce json
+// @Param contactId path string true "contactId"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/contacts/{contactId} [get]
+// @Router /cloud/contacts/{contactId} [get]
 func (h *Handler) GetContact(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -376,6 +559,16 @@ func (h *Handler) GetContact(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": detail})
 }
 
+// @Summary List identity events
+// @Description BSUID and phone number changes Meta reported.
+// @Tags Cloud API
+// @Produce json
+// @Param limit query string false "limit"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/identity-events [get]
+// @Router /cloud/identity-events [get]
 func (h *Handler) ListIdentityEvents(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -391,6 +584,18 @@ func (h *Handler) ListIdentityEvents(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": events})
 }
 
+// @Summary Reconcile a contact identity
+// @Description Operator repair of a phone number / BSUID transition.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param contactId path string true "contactId"
+// @Param body body docmodels.CloudReconcile true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/contacts/{contactId}/reconcile [post]
+// @Router /cloud/contacts/{contactId}/reconcile [post]
 func (h *Handler) ReconcileContact(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -418,6 +623,18 @@ func (h *Handler) ReconcileContact(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary List account events
+// @Description Account, template, quality and coexistence webhooks as received.
+// @Tags Cloud API
+// @Produce json
+// @Param field query string false "field"
+// @Param limit query string false "limit"
+// @Param offset query string false "offset"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/account-events [get]
+// @Router /cloud/account-events [get]
 func (h *Handler) ListAccountEvents(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -434,6 +651,15 @@ func (h *Handler) ListAccountEvents(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": events})
 }
 
+// @Summary Get an account event
+// @Tags Cloud API
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/account-events/{id} [get]
+// @Router /cloud/account-events/{id} [get]
 func (h *Handler) GetAccountEvent(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -448,6 +674,16 @@ func (h *Handler) GetAccountEvent(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": event})
 }
 
+// @Summary Get a template
+// @Tags Cloud API
+// @Produce json
+// @Param name path string true "name"
+// @Param language path string true "language"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/templates/{name}/{language} [get]
+// @Router /cloud/templates/{name}/{language} [get]
 func (h *Handler) GetTemplate(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -464,6 +700,14 @@ func (h *Handler) GetTemplate(c *gin.Context) {
 
 // --- Business Management ----------------------------------------------------
 
+// @Summary List the WABA's phone numbers
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/phone-numbers [get]
+// @Router /cloud/business/phone-numbers [get]
 func (h *Handler) ListBusinessPhoneNumbers(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -478,6 +722,15 @@ func (h *Handler) ListBusinessPhoneNumbers(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Get a business phone number
+// @Tags Cloud API
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/phone-numbers/{id} [get]
+// @Router /cloud/business/phone-numbers/{id} [get]
 func (h *Handler) GetBusinessPhone(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -492,6 +745,17 @@ func (h *Handler) GetBusinessPhone(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Register a business phone number
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body docmodels.CloudPin true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/phone-numbers/{id}/register [post]
+// @Router /cloud/business/phone-numbers/{id}/register [post]
 func (h *Handler) RegisterBusinessPhone(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -513,6 +777,15 @@ func (h *Handler) RegisterBusinessPhone(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Deregister a business phone number
+// @Tags Cloud API
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/phone-numbers/{id}/deregister [post]
+// @Router /cloud/business/phone-numbers/{id}/deregister [post]
 func (h *Handler) DeregisterBusinessPhone(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -527,6 +800,18 @@ func (h *Handler) DeregisterBusinessPhone(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Request a verification code
+// @Description Meta sends a code by SMS or voice.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body docmodels.CloudRequestCode true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/phone-numbers/{id}/request-code [post]
+// @Router /cloud/business/phone-numbers/{id}/request-code [post]
 func (h *Handler) RequestBusinessCode(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -545,6 +830,17 @@ func (h *Handler) RequestBusinessCode(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Verify a verification code
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body docmodels.CloudVerifyCode true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/phone-numbers/{id}/verify-code [post]
+// @Router /cloud/business/phone-numbers/{id}/verify-code [post]
 func (h *Handler) VerifyBusinessCode(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -565,6 +861,14 @@ func (h *Handler) VerifyBusinessCode(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary Get the WABA
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/waba [get]
+// @Router /cloud/business/waba [get]
 func (h *Handler) GetBusinessWABA(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -579,6 +883,19 @@ func (h *Handler) GetBusinessWABA(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Get messaging analytics
+// @Description Cached for two minutes.
+// @Tags Cloud API
+// @Produce json
+// @Param start query string false "start"
+// @Param end query string false "end"
+// @Param granularity query string false "granularity"
+// @Param phoneNumbers query string false "phoneNumbers"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/analytics [get]
+// @Router /cloud/business/analytics [get]
 func (h *Handler) GetBusinessAnalytics(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -593,6 +910,14 @@ func (h *Handler) GetBusinessAnalytics(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary List catalogs
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/catalogs [get]
+// @Router /cloud/business/catalogs [get]
 func (h *Handler) ListBusinessCatalogs(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -607,6 +932,16 @@ func (h *Handler) ListBusinessCatalogs(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Create a catalog
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudCatalog true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/catalogs [post]
+// @Router /cloud/business/catalogs [post]
 func (h *Handler) CreateBusinessCatalog(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -629,6 +964,15 @@ func (h *Handler) CreateBusinessCatalog(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary List a catalog's products
+// @Tags Cloud API
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/catalogs/{id}/products [get]
+// @Router /cloud/business/catalogs/{id}/products [get]
 func (h *Handler) ListBusinessProducts(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -643,6 +987,18 @@ func (h *Handler) ListBusinessProducts(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Create a product
+// @Description Fields are passed to Meta's product API.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/catalogs/{id}/products [post]
+// @Router /cloud/business/catalogs/{id}/products [post]
 func (h *Handler) CreateBusinessProduct(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -663,6 +1019,15 @@ func (h *Handler) CreateBusinessProduct(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Deregister the phone number
+// @Description Removes the number from Cloud API.
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/deregister [post]
+// @Router /cloud/deregister [post]
 func (h *Handler) Deregister(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -680,13 +1045,35 @@ func (h *Handler) Deregister(c *gin.Context) {
 
 // --- Embedded Signup --------------------------------------------------------
 
+// @Summary Start Embedded Signup
+// @Description Returns the Meta signup URL. coexistence onboards a number already used with the WhatsApp Business app.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param coexistence query string false "coexistence"
+// @Param body body cloud_service.EmbeddedOptions true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/embedded/start [post]
+// @Router /cloud/embedded/start [post]
 func (h *Handler) StartEmbeddedSignup(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
 		return
 	}
-	start, err := h.svc.StartEmbeddedSignup(inst)
+	var opts cloud_service.EmbeddedOptions
+	if c.Request.ContentLength > 0 {
+		if err := c.ShouldBindJSON(&opts); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+	}
+	if c.Query("coexistence") == "true" {
+		opts.Coexistence = true
+	}
+	start, err := h.svc.StartEmbeddedSignupWith(inst, opts)
 	if err != nil {
 		writeError(c, err)
 		return
@@ -696,6 +1083,15 @@ func (h *Handler) StartEmbeddedSignup(c *gin.Context) {
 
 // EmbeddedCallback is public because Meta redirects the browser here. The
 // one-time state binds the result to the instance that started the flow.
+// @Summary Embedded Signup callback
+// @Description Public: Meta redirects the browser here with the code and the one-time state.
+// @Tags Cloud API
+// @Produce json
+// @Param code query string false "code"
+// @Param state query string false "state"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Router /cloud/embedded/callback [get]
 func (h *Handler) EmbeddedCallback(c *gin.Context) {
 	assets, err := h.svc.CompleteEmbeddedSignup(c.Query("code"), c.Query("state"))
 	if err != nil {
@@ -705,6 +1101,16 @@ func (h *Handler) EmbeddedCallback(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": gin.H{"state": c.Query("state"), "assets": assets}})
 }
 
+// @Summary List Embedded Signup assets
+// @Description WABAs and phone numbers found for a finished signup.
+// @Tags Cloud API
+// @Produce json
+// @Param state query string false "state"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/embedded/assets [get]
+// @Router /cloud/embedded/assets [get]
 func (h *Handler) EmbeddedAssets(c *gin.Context) {
 	assets, err := h.svc.EmbeddedAssets(c.Query("state"))
 	if err != nil {
@@ -714,6 +1120,17 @@ func (h *Handler) EmbeddedAssets(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": assets})
 }
 
+// @Summary Select an Embedded Signup asset
+// @Description Stores the chosen WABA and number as the instance's credentials.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudEmbeddedSelect true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/embedded/select [post]
+// @Router /cloud/embedded/select [post]
 func (h *Handler) SelectEmbeddedAsset(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -742,6 +1159,15 @@ func (h *Handler) SelectEmbeddedAsset(c *gin.Context) {
 
 // AdminDiagnostics lets an operator run doctor against an instance id without
 // knowing that instance's token. It is mounted behind AuthAdmin.
+// @Summary Cloud diagnostics for any instance
+// @Description Global key. Same checks as /cloud/diagnostics.
+// @Tags Cloud API
+// @Produce json
+// @Param instanceId path string true "instanceId"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/admin/instances/{instanceId}/diagnostics [get]
 func (h *Handler) AdminDiagnostics(c *gin.Context) {
 	inst, err := h.svc.ResolveInstance(c.Param("instanceId"))
 	if err != nil {
@@ -756,6 +1182,15 @@ func (h *Handler) AdminDiagnostics(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": diag})
 }
 
+// @Summary List WABAs
+// @Tags Cloud API
+// @Produce json
+// @Param scope query string false "scope"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /instance/cloud/business/wabas [get]
+// @Router /cloud/business/wabas [get]
 func (h *Handler) ListBusinessWABAs(c *gin.Context) {
 	inst, ok := c.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -769,4 +1204,156 @@ func (h *Handler) ListBusinessWABAs(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": items})
+}
+
+// RequestCoexistenceSync asks Meta for the WhatsApp Business app's contacts
+// and/or history on a coexistence number. Body: {"types":["contacts","history"]}
+// (both when omitted).
+// @Summary Request coexistence sync
+// @Description Asks Meta for the WhatsApp Business app's contacts and/or history. Once per onboarding, within 24 hours of it.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudCoexistenceSync true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/coexistence/sync [post]
+func (h *Handler) RequestCoexistenceSync(c *gin.Context) {
+	inst, ok := c.MustGet("instance").(*instance_model.Instance)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
+		return
+	}
+	var in struct {
+		Types []string `json:"types"`
+	}
+	if c.Request.ContentLength > 0 {
+		if err := c.ShouldBindJSON(&in); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+	}
+	out, err := h.svc.RequestCoexistenceSync(c.Request.Context(), inst, in.Types)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": out})
+}
+
+func (h *Handler) instance(c *gin.Context) (*instance_model.Instance, bool) {
+	inst, ok := c.MustGet("instance").(*instance_model.Instance)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
+	}
+	return inst, ok
+}
+
+// GetBusinessProfile returns the number's public business profile.
+// @Summary Get the business profile
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/profile [get]
+func (h *Handler) GetBusinessProfile(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	profile, err := h.svc.GetBusinessProfile(c.Request.Context(), inst)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": profile})
+}
+
+// UpdateBusinessProfile changes the fields present in the body: about, address,
+// description, email, websites (at most 2) and vertical.
+// @Summary Update the business profile
+// @Description Only the fields sent change. about ≤139, address ≤256, description ≤512, email ≤128, at most 2 websites.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body cloud_service.BusinessProfile true "Request body"
+// @Success 200 {object} docmodels.Envelope "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/profile [post]
+func (h *Handler) UpdateBusinessProfile(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	var in cloud_service.BusinessProfile
+	if err := c.ShouldBindJSON(&in); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.svc.UpdateBusinessProfile(c.Request.Context(), inst, in); err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "success"})
+}
+
+// SetBusinessProfilePicture sets the profile picture from {"image": "<url>"}
+// (JPEG or PNG).
+// @Summary Set the profile picture
+// @Description Fetches a JPEG or PNG from a URL and uploads it through Meta's resumable upload.
+// @Tags Cloud API
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudImage true "Request body"
+// @Success 200 {object} docmodels.Envelope "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/profile/picture [post]
+func (h *Handler) SetBusinessProfilePicture(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	var in struct {
+		Image string `json:"image"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || in.Image == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "image is required"})
+		return
+	}
+	data, err := user_service.FetchProfilePicture(in.Image)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.svc.SetBusinessProfilePicture(c.Request.Context(), inst, data); err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "success"})
+}
+
+// MarketingMessagesStatus reports the WABA's Marketing Messages API onboarding.
+// @Summary Marketing Messages API status
+// @Description The WABA's onboarding status (ELIGIBLE, ONBOARDED...).
+// @Tags Cloud API
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Invalid request"
+// @Failure 401 {object} docmodels.ErrorResponse "Missing or invalid apikey"
+// @Router /cloud/marketing-messages/status [get]
+func (h *Handler) MarketingMessagesStatus(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	status, err := h.svc.MarketingMessagesStatus(c.Request.Context(), inst)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": status})
 }

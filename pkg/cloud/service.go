@@ -408,12 +408,23 @@ func (s *Service) statusFrom(c *cloud_model.Credentials) *CloudStatus {
 	if s.cfg != nil && s.cfg.CloudAPIWindowHours > 0 {
 		hours = s.cfg.CloudAPIWindowHours
 	}
-	caps := channel.CapabilitiesFor(channel.KindCloud)
+	var features channel.CloudFeatures
+	if s.cfg != nil {
+		features = channel.CloudFeatures{
+			Groups: s.cfg.CloudGroupsEnabled, Calls: s.cfg.CloudCallingEnabled, Flows: s.cfg.CloudFlowsEnabled,
+		}
+	}
+	caps := channel.CapabilitiesFor(channel.KindCloud).WithCloudFeatures(features)
 	notes := map[string]string{}
-	for _, name := range []string{"groups", "calls", "flows", "history"} {
-		if note := channel.CapabilityNote(channel.KindCloud, name); note != "" {
+	for name, on := range map[string]bool{"groups": caps.Groups, "flows": caps.Flows, "history": caps.History} {
+		if note := channel.CapabilityNote(channel.KindCloud, name); !on && note != "" {
 			notes[name] = note
 		}
+	}
+	if caps.Calls {
+		notes["calls"] = "Call control only; call media needs your own TURN/SFU"
+	} else {
+		notes["calls"] = channel.CapabilityNote(channel.KindCloud, "calls")
 	}
 	var lastWebhook *time.Time
 	s.lastWebhookMu.RLock()
@@ -651,7 +662,18 @@ func (s *Service) SendTemplate(ctx context.Context, instance *instance_model.Ins
 	}
 	addTarget(payload, to, recipient)
 	addOperation(payload, msg.OperationID)
-	resp, err := s.sendPayload(ctx, token, c.PhoneNumberID, payload)
+	send := s.client.SendMessage
+	if msg.MarketingMessages {
+		switch policy := strings.ToUpper(strings.TrimSpace(msg.ProductPolicy)); policy {
+		case "":
+		case "CLOUD_API_FALLBACK", "STRICT":
+			payload["product_policy"] = policy
+		default:
+			return channel.Result{}, &APIError{Status: http.StatusBadRequest, Code: "invalid_request", Message: "productPolicy must be CLOUD_API_FALLBACK or STRICT"}
+		}
+		send = s.client.SendMarketingMessage
+	}
+	resp, err := s.sendVia(ctx, token, c.PhoneNumberID, payload, send)
 	if err != nil {
 		return channel.Result{}, s.sendError(err)
 	}
@@ -899,12 +921,16 @@ func (s *Service) SendReaction(ctx context.Context, instance *instance_model.Ins
 // the Graph status. It deliberately does not retry POSTs: a duplicate customer
 // message is worse than an explicit unknown-outcome error.
 func (s *Service) sendPayload(ctx context.Context, token, phoneNumberID string, payload any) (SendResponse, error) {
+	return s.sendVia(ctx, token, phoneNumberID, payload, s.client.SendMessage)
+}
+
+func (s *Service) sendVia(ctx context.Context, token, phoneNumberID string, payload any, send func(context.Context, string, string, any) (SendResponse, error)) (SendResponse, error) {
 	if s.phoneLimiter != nil {
 		if err := s.phoneLimiter.Wait(ctx, phoneNumberID); err != nil {
 			return SendResponse{}, err
 		}
 	}
-	resp, err := s.client.SendMessage(ctx, token, phoneNumberID, payload)
+	resp, err := send(ctx, token, phoneNumberID, payload)
 	if s.phoneLimiter != nil {
 		status := 0
 		if err != nil {

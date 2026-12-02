@@ -22,6 +22,7 @@ import type { Instance, InstanceOverview } from "@/types/instance";
 import { deviceLabel } from "@/utils/device";
 import { prefetchRoute } from "@/utils/prefetch";
 import { useI18n } from "@/i18n/I18nContext";
+import '@/i18n/namespaces/instances';
 
 type InstanceCardProps = {
   instance: Instance;

@@ -79,14 +79,18 @@ Quando alguém liga para sua instância, você recebe um webhook:
 
 ```json
 {
-  "event": "call",
-  "instance": "minha-instancia",
+  "event": "CallOffer",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "minha-instancia",
   "data": {
-    "id": "ABC123XYZ",
-    "from": "5511999999999@s.whatsapp.net",
-    "timestamp": "2025-11-11T10:30:00Z",
-    "isVideo": false,
-    "isGroup": false
+    "From": "5511999999999@s.whatsapp.net",
+    "Timestamp": "2026-11-15T14:30:00Z",
+    "CallCreator": "5511999999999@s.whatsapp.net",
+    "CallCreatorAlt": "",
+    "CallID": "ABC123XYZ",
+    "GroupJID": "",
+    "RemotePlatform": "android",
+    "RemoteVersion": "2.26.1.1"
   }
 }
 ```
@@ -94,7 +98,7 @@ Quando alguém liga para sua instância, você recebe um webhook:
 ### 2. Rejeitar Automaticamente
 
 No seu servidor que recebe webhooks, quando chegar um evento de chamada:
-1. Capture o `id` e o `from` do evento
+1. Capture `data.CallID` e `data.CallCreator` do evento `CallOffer`
 2. Faça uma requisição POST para `/call/reject`
 3. Use os dados capturados como `callId` e `callCreator`
 
@@ -116,7 +120,7 @@ Para rejeitar apenas chamadas de números não autorizados:
 
 Útil para contas de atendimento que só respondem via mensagens:
 1. Configure seu webhook para receber eventos de chamada
-2. Quando receber evento `call`, rejeite imediatamente
+2. Quando receber o evento `CallOffer`, rejeite imediatamente
 3. Envie uma mensagem de texto explicando que não atende chamadas
 
 ### 2. Horário Comercial
@@ -129,8 +133,9 @@ Rejeitar chamadas fora do horário de trabalho:
 ### 3. Rejeitar Chamadas de Vídeo
 
 Aceitar apenas chamadas de áudio:
-1. Verifique o campo `isVideo` no evento de chamada
-2. Se for `true`, rejeite a chamada
+1. O evento não tem um campo `isVideo`: o tipo vem no nó bruto da oferta,
+   `data.Data`, que traz um filho `video` em chamadas de vídeo
+2. Se houver o filho `video`, rejeite a chamada
 3. Envie mensagem pedindo para ligar com chamada de voz
 
 ---
@@ -173,26 +178,33 @@ Quando você recebe um webhook de chamada, a estrutura é:
 
 ```json
 {
-  "event": "call",
-  "instance": "minha-instancia",
+  "event": "CallOffer",
+  "instanceId": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+  "instanceName": "minha-instancia",
   "data": {
-    "id": "ABC123XYZ",
-    "from": "5511999999999@s.whatsapp.net",
-    "timestamp": "2025-11-11T10:30:00Z",
-    "isVideo": false,
-    "isGroup": false,
-    "status": "ringing"
+    "From": "5511999999999@s.whatsapp.net",
+    "Timestamp": "2026-11-15T14:30:00Z",
+    "CallCreator": "5511999999999@s.whatsapp.net",
+    "CallCreatorAlt": "",
+    "CallID": "ABC123XYZ",
+    "GroupJID": "",
+    "RemotePlatform": "android",
+    "RemoteVersion": "2.26.1.1"
   }
 }
 ```
 
+O evento é `CallOffer` (categoria `CALL` no `subscribe`). Depois vêm
+`CallAccept`, `CallTerminate`, `CallOfferNotice` e `CallRelayLatency`, com os
+mesmos campos básicos.
+
 **Campos**:
-- `id`: ID único da chamada (use como `callId`)
-- `from`: JID de quem está ligando (use como `callCreator`)
-- `timestamp`: Quando a chamada foi iniciada
-- `isVideo`: Se é chamada de vídeo (true) ou áudio (false)
-- `isGroup`: Se é chamada em grupo
-- `status`: Status da chamada (ringing, timeout, reject)
+- `CallID`: ID único da chamada (use como `callId` em `/call/reject`)
+- `CallCreator`: JID de quem está ligando (use como `callCreator`)
+- `From`: JID de onde a chamada veio
+- `Timestamp`: Quando a chamada foi iniciada
+- `GroupJID`: Preenchido quando é uma chamada em grupo
+- `RemotePlatform`, `RemoteVersion`: aparelho de quem liga
 
 ---
 

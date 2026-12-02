@@ -103,7 +103,7 @@ Recebe eventos em tempo real
 
 **events** - Quais eventos quer receber
 ```
-Exemplo: "MESSAGE,GROUP_UPDATE,CALL"
+Exemplo: "MESSAGE,GROUP,CALL"
 Pode ser "ALL" para receber tudo
 ```
 
@@ -221,7 +221,7 @@ POST /instance/connect
 {
   "instanceName": "vendas",
   "webhookUrl": "https://meusite.com/webhook",
-  "subscribe": ["MESSAGE", "GROUP_UPDATE"]
+  "subscribe": ["MESSAGE", "GROUP"]
 }
 ```
 
@@ -311,7 +311,7 @@ Resposta:
 
 ### 7. Logout
 
-**Endpoint**: `POST /instance/logout`
+**Endpoint**: `DELETE /instance/logout`
 
 **Diferença de Disconnect**:
 - **Disconnect**: Desliga mas mantém sessão
@@ -420,26 +420,34 @@ Notificações que o WaMux envia quando algo acontece.
 
 ### Tipos de Eventos
 
-**Mensagens**:
-- `MESSAGE` - Mensagem recebida
-- `MESSAGE_SENT` - Mensagem enviada
-- `MESSAGE_UPDATE` - Mensagem editada/deletada
-- `MESSAGE_REACTION` - Reação em mensagem
+No `subscribe` você escolhe **categorias**; cada uma entrega um ou mais eventos
+(o campo `event` do payload):
 
-**Grupos**:
-- `GROUP_UPDATE` - Grupo atualizado
-- `GROUP_PARTICIPANT_UPDATE` - Alguém entrou/saiu
+**Mensagens**:
+- `MESSAGE` - `Message` (mensagem recebida, incluindo edições, apagamentos e reações) e `ButtonClick`
+- `SEND_MESSAGE` - `SendMessage` (mensagem enviada)
+- `READ_RECEIPT` - `Receipt` (entregue, lida, reproduzida)
+
+**Grupos e canais**:
+- `GROUP` - `GroupInfo`, `JoinedGroup`, e as mensagens/recibos de grupos
+- `NEWSLETTER` - eventos de canais, e as mensagens/recibos de canais
 
 **Conexão**:
-- `CONNECTION_UPDATE` - Mudou status de conexão
-- `QR_CODE` - QR Code gerado
-- `QRCODE_UPDATED` - QR Code atualizado
+- `CONNECTION` - `Connected`, `PairSuccess`, `Disconnected`, `LoggedOut`, `TemporaryBan`...
+- `QRCODE` - `QRCode`, `QRTimeout`
+- `PASSKEY` - eventos do pareamento por passkey
 
 **Outros**:
-- `PRESENCE_UPDATE` - Alguém ficou online/offline
-- `CALL` - Chamada recebida
-- `CONTACT_UPDATE` - Contato atualizado
-- `LABEL` - Label criada/atualizada
+- `PRESENCE` - `Presence` (online/offline)
+- `CHAT_PRESENCE` - `ChatPresence` (digitando/gravando), `Archive`
+- `CALL` - `CallOffer`, `CallAccept`, `CallTerminate`...
+- `CONTACT` - `Contact`, `PushName`
+- `LABEL` - `LabelEdit`, `LabelAssociationChat`, `LabelAssociationMessage`
+- `PICTURE`, `USER_ABOUT`, `HISTORY_SYNC`, `BUTTON_CLICK`
+- Cloud API: `TEMPLATE`, `CLOUD_ACCOUNT`, `IDENTITY`
+
+A lista completa, com o que cada categoria entrega, está em
+[Sistema de Eventos](../recursos-avancados/events-system.md).
 
 ### Como Subscrever
 
@@ -449,14 +457,14 @@ Notificações que o WaMux envia quando algo acontece.
 POST /instance/connect
 {
   "instanceName": "vendas",
-  "subscribe": ["MESSAGE", "GROUP_UPDATE", "CALL"]
+  "subscribe": ["MESSAGE", "GROUP", "CALL"]
 }
 ```
 
 **Opções**:
 - Lista específica: `["MESSAGE", "CALL"]`
 - Todos os eventos: `["ALL"]`
-- Apenas mensagens (padrão): `["MESSAGE"]`
+- Vazio (padrão): equivale a `["MESSAGE", "SEND_MESSAGE"]`
 
 ### Destinos dos Eventos
 
@@ -561,7 +569,7 @@ Use nomes descritivos:
 
 ```json
 // ✅ Bom - Apenas o que precisa
-{"subscribe": ["MESSAGE", "GROUP_UPDATE"]}
+{"subscribe": ["MESSAGE", "GROUP"]}
 
 // ❌ Ruim - Muito tráfego desnecessário
 {"subscribe": ["ALL"]}
@@ -703,7 +711,7 @@ POST /instance/reconnect
 **Solução**:
 ```bash
 # 1. Logout completo
-POST /instance/logout
+DELETE /instance/logout
 
 # 2. Conectar de novo
 POST /instance/connect

@@ -284,11 +284,13 @@ func newEventHarness(t *testing.T) *eventHarness {
 		labels:    &fakeLabelRepo{},
 	}
 	h.cli = &MyClient{
-		service:            h.svc,
-		WAClient:           whatsmeow.NewClient(&store.Device{ID: &own, PushName: "Test Bot"}, nil),
-		userID:             testInstanceID,
-		token:              testToken,
-		Instance:           &instance_model.Instance{Id: testInstanceID, Name: "test", Token: testToken},
+		service:  h.svc,
+		WAClient: whatsmeow.NewClient(&store.Device{ID: &own, PushName: "Test Bot"}, nil),
+		userID:   testInstanceID,
+		token:    testToken,
+		// ALL, so every payload processEvent builds reaches the fake CallWebhook.
+		// Routing by subscription is tested on CallWebhook and in webhook_skip_test.go.
+		Instance:           &instance_model.Instance{Id: testInstanceID, Name: "test", Token: testToken, Events: "ALL"},
 		instanceRepository: h.instances,
 		messageRepository:  h.messages,
 		labelRepository:    h.labels,

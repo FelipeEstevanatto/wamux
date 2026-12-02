@@ -1,4 +1,5 @@
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/dashboard';
 
 // A radius giving a circumference of 100, so a dash length is a percentage.
 const RADIUS = 100 / (2 * Math.PI);

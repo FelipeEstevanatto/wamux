@@ -273,3 +273,37 @@ export interface EmbeddedStart {
   url: string;
   state: string;
 }
+
+/** The public business profile of a Cloud number (GET/POST /cloud/profile). */
+export interface CloudBusinessProfile {
+  about?: string;
+  address?: string;
+  description?: string;
+  email?: string;
+  websites?: string[];
+  vertical?: string;
+  profilePictureUrl?: string;
+}
+
+/** One accepted coexistence sync request; the data arrives by webhook later. */
+export interface CoexistenceSyncRequest {
+  type: 'contacts' | 'history';
+  requestId: string;
+}
+
+/** The WABA's Marketing Messages API onboarding (ELIGIBLE, ONBOARDED...). */
+export interface MarketingMessagesStatus {
+  status?: string;
+  wabaId?: string;
+}
+
+/** A blocked user, as GET /user/blocklist returns it (whatsmeow's shape). */
+export interface BlocklistItem {
+  PN?: string;
+  LID?: string;
+  Active?: boolean;
+}
+
+export interface Blocklist {
+  Items?: BlocklistItem[] | null;
+}

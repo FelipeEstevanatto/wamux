@@ -2,6 +2,7 @@ package calling
 
 import (
 	"errors"
+	_ "github.com/felipeestevanatto/wamux/pkg/docmodels"
 	"net/http"
 
 	cloud_service "github.com/felipeestevanatto/wamux/pkg/cloud"
@@ -34,6 +35,15 @@ func (h *Handler) instance(c *gin.Context) (*instance_model.Instance, bool) {
 	return inst, true
 }
 
+// @Summary Start a call
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Accept json
+// @Produce json
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/calls [post]
 func (h *Handler) Start(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -52,6 +62,14 @@ func (h *Handler) Start(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Get a call
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/calls/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -65,6 +83,16 @@ func (h *Handler) Get(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Accept, reject or terminate a call
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body docmodels.CloudAction true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/calls/{id}/actions [post]
 func (h *Handler) Action(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -89,6 +117,13 @@ func (h *Handler) Action(c *gin.Context) {
 // MediaUnsupported is intentionally explicit: accepting a WebRTC SDP/offer
 // without a TURN/SFU service would be a silent failure. The media TODO lives in
 // docs/archive/plans/cloud-calling-media.md.
+// @Summary Call media (not implemented)
+// @Description Always 501 not_implemented_on_channel: WaMux does not terminate call media. CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Produce json
+// @Param id path string true "id"
+// @Failure 501 {object} object "not_implemented_on_channel"
+// @Router /cloud/calling/calls/{id}/media [post]
 func (h *Handler) MediaUnsupported(c *gin.Context) {
 	c.JSON(http.StatusNotImplemented, gin.H{
 		"error":   "not_implemented_on_channel",
@@ -96,30 +131,70 @@ func (h *Handler) MediaUnsupported(c *gin.Context) {
 	})
 }
 
+// @Summary Get call permissions
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/permissions [get]
 func (h *Handler) Permissions(c *gin.Context) {
 	h.raw(c, func(inst *instance_model.Instance) ([]byte, error) {
 		return h.svc.Permissions(c.Request.Context(), inst)
 	})
 }
 
+// @Summary Update call permissions
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Accept json
+// @Produce json
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/permissions [post]
 func (h *Handler) UpdatePermissions(c *gin.Context) {
 	h.update(c, func(inst *instance_model.Instance, payload map[string]any) ([]byte, error) {
 		return h.svc.UpdatePermissions(c.Request.Context(), inst, payload)
 	})
 }
 
+// @Summary Get calling settings
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/settings [get]
 func (h *Handler) Settings(c *gin.Context) {
 	h.raw(c, func(inst *instance_model.Instance) ([]byte, error) {
 		return h.svc.Settings(c.Request.Context(), inst)
 	})
 }
 
+// @Summary Update calling settings
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Accept json
+// @Produce json
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/settings [post]
 func (h *Handler) UpdateSettings(c *gin.Context) {
 	h.update(c, func(inst *instance_model.Instance, payload map[string]any) ([]byte, error) {
 		return h.svc.UpdateSettings(c.Request.Context(), inst, payload)
 	})
 }
 
+// @Summary List call events
+// @Description CLOUD_CALLING=true. Call control only; call media needs your own TURN/SFU.
+// @Tags Cloud API Calling
+// @Produce json
+// @Param callId query string false "callId"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/calling/events [get]
 func (h *Handler) ListEvents(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {

@@ -21,6 +21,7 @@ import type { Instance } from '@/types/instance';
 import * as instancesApi from '@/services/api/instances';
 import { useNavigate } from 'react-router-dom';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/instances';
 
 const wait = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));

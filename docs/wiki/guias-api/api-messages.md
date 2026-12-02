@@ -1041,9 +1041,10 @@ curl -X POST http://localhost:8081/message/presence \
 
 ### Download de Mídia
 
-Faz download de mídia de uma mensagem recebida e retorna em base64.
+Faz download de mídia de uma mensagem recebida (imagem, vídeo, áudio, documento
+ou sticker) e retorna em base64.
 
-**Endpoint**: `POST /message/downloadimage`
+**Endpoint**: `POST /message/downloadmedia`
 
 **Body**:
 ```json
@@ -1131,23 +1132,30 @@ Consulta o status de entrega/leitura de uma mensagem no banco de dados.
   "message": "success",
   "data": {
     "result": {
-      "id": "3EB0C5A277F7F9B6C599",
-      "remoteJid": "5511999999999@s.whatsapp.net",
-      "fromMe": true,
-      "messageType": "conversation",
-      "status": "READ",
-      "timestamp": "2025-11-11T10:30:00Z"
+      "message_id": "3EB0C5A277F7F9B6C599",
+      "instance_id": "8f2c1b9e-1c4d-4f7a-9a51-2b6f0e7d3c11",
+      "chat_jid": "5511999999999@s.whatsapp.net",
+      "sender_jid": "5511999999999@s.whatsapp.net",
+      "is_from_me": true,
+      "message_type": "text",
+      "text_content": "Olá!",
+      "status": "Read",
+      "timestamp": "2026-11-15 14:30:00"
     },
-    "timestamp": "2025-11-11T10:31:00Z"
+    "timestamp": "0001-01-01 00:00:00 +0000 UTC"
   }
 }
 ```
 
-**Status Possíveis**:
-- `PENDING` - Enviando
-- `SENT` - Enviada
-- `DELIVERED` - Entregue
-- `READ` - Lida
+`result` é a linha guardada no histórico (resumida aqui).
+
+**Status Possíveis** (o status só avança, nunca volta):
+- `Sent` - Enviada (mensagem própria)
+- `Received` - Recebida (mensagem de outra pessoa)
+- `Delivered` - Entregue
+- `Read` - Lida
+- `Played` - Áudio/vídeo reproduzido
+- `Failed` - Falhou (Cloud API)
 
 **Exemplo cURL**:
 ```bash
@@ -1244,6 +1252,66 @@ Para enviar para JIDs já formatados (grupos, etc), use `formatJid: false`.
 | 500 | `number X is not registered on WhatsApp` | Número não existe no WhatsApp |
 
 ---
+
+## Outros Envios e Consultas
+
+### Evento de calendário (WA Web)
+
+**Endpoint**: `POST /send/event`
+
+Envia um convite de evento, normalmente para um grupo. Só `number`, `name` e
+`startTime` são obrigatórios. `startTime`/`endTime` aceitam ISO 8601 com fuso ou
+segundos epoch. `joinLink` só aceita links `call.whatsapp.com`.
+
+```json
+{
+  "number": "120363000000000000@g.us",
+  "name": "Reunião de vendas",
+  "description": "Reunião trimestral",
+  "text": "Segue o convite",
+  "startTime": "2026-06-25T20:00:00-03:00",
+  "endTime": "2026-06-25T21:00:00-03:00",
+  "location": { "name": "Sede", "latitude": -16.6869, "longitude": -49.2648 },
+  "extraGuestsAllowed": true
+}
+```
+
+### Status (WA Web)
+
+**Endpoints**: `POST /send/status/text` e `POST /send/status/media`
+
+Publica um status para os seus contatos.
+
+```json
+{ "text": "Bom dia a todos!" }
+```
+
+```json
+{ "type": "image", "url": "https://example.com/status.jpg", "caption": "Promoção de hoje" }
+```
+
+`type` é `image` ou `video`.
+
+### Receber a presença de um contato (WA Web)
+
+**Endpoint**: `POST /message/subscribe`
+
+O WhatsApp só envia online/offline e "digitando" de quem você assina. Depois disso
+chegam eventos `Presence` e `ChatPresence` (categorias `PRESENCE` e `CHAT_PRESENCE`).
+
+```json
+{ "number": "5511999999999" }
+```
+
+### Resultado de uma enquete
+
+**Endpoint**: `GET /polls/:pollMessageId/results`
+
+Devolve os votos recebidos para uma enquete enviada por `/send/poll`, contados a
+partir dos eventos de voto que a instância recebeu.
+
+---
+
 
 ## Boas Práticas
 

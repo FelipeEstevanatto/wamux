@@ -328,6 +328,13 @@ func gaugeInt64(v uint64) int64 {
 }
 
 // MetricsHandler serves GET /metrics in the Prometheus text format.
+// @Summary Prometheus metrics
+// @Description Prometheus text format. Auth follows METRICS_AUTH: admin (global key, default), loopback or none. No message content, only counts.
+// @Tags Server
+// @Produce plain
+// @Success 200 {string} string "metrics in the Prometheus text format"
+// @Failure 401 {object} object "Missing or invalid apikey"
+// @Router /metrics [get]
 func (s *serverHandler) MetricsHandler(ctx *gin.Context) {
 	ctx.Header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 	ctx.String(200, s.observability.Render())
@@ -336,6 +343,12 @@ func (s *serverHandler) MetricsHandler(ctx *gin.Context) {
 // HealthHandler serves GET /server/health: a compact liveness/readiness summary
 // that is cheap for an orchestrator or uptime check to poll. Unlike /metrics it
 // is human-oriented JSON.
+// @Summary Health check
+// @Description Public readiness summary in JSON (counts only), cheap enough for an orchestrator to poll.
+// @Tags Server
+// @Produce json
+// @Success 200 {object} object "status and counts; always 200, read the status field"
+// @Router /server/health [get]
 func (s *serverHandler) HealthHandler(ctx *gin.Context) {
 	body := gin.H{
 		"status":  "ok",

@@ -1,6 +1,7 @@
 import LegalLayout, { LegalSection } from '@/components/base/LegalLayout';
 import { PRODUCT_NAME, REPO } from '@/constants/branding';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/legal';
 
 /**
  * Termos de Serviço.

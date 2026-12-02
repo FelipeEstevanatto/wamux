@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for the Messages page + QR modal. Prefixed keys. */
-export const messagesNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const messagesNs: Namespace = {
   pt: {
     'messages.title': 'Mensagens',
     'messages.refresh': 'Atualizar',
@@ -307,3 +306,5 @@ export const messagesNs: {
     'messages.updateQr': 'Update QR Code',
   },
 };
+
+registerNamespace(messagesNs);

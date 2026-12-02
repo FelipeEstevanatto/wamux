@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for TestMessageModal inner labels. */
-export const modalsNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const modalsNs: Namespace = {
   pt: {
     'modals.numberRequired': 'Número é obrigatório',
     'modals.messageRequired': 'Mensagem é obrigatória',
@@ -307,3 +306,5 @@ export const modalsNs: {
     'modals.payload.carouselCopy.copyVipCoupon': 'Copy VIP coupon',
   },
 };
+
+registerNamespace(modalsNs);

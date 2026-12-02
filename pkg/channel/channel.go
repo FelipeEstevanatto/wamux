@@ -68,8 +68,9 @@ func CapabilitiesFor(kind Kind) Capabilities {
 			Reactions:       true,
 			BSUID:           true,
 			TypingIndicator: true,
-			// Cloud supports Groups, Calling and Flows, but this release does
-			// not implement them. They stay false so the manager hides them.
+			// Groups, Calling and Flows are opt-in programs (CLOUD_GROUPS,
+			// CLOUD_CALLING, CLOUD_FLOWS): false here, and WithCloudFeatures
+			// turns on the ones the deployment enabled.
 			Groups:      false,
 			Calls:       false,
 			Flows:       false,
@@ -90,6 +91,19 @@ func CapabilitiesFor(kind Kind) Capabilities {
 	}
 }
 
+// CloudFeatures are the Cloud programs a deployment opted into.
+type CloudFeatures struct {
+	Groups, Calls, Flows bool
+}
+
+// WithCloudFeatures turns on the opt-in Cloud capabilities that are enabled.
+func (c Capabilities) WithCloudFeatures(f CloudFeatures) Capabilities {
+	c.Groups = c.Groups || f.Groups
+	c.Calls = c.Calls || f.Calls
+	c.Flows = c.Flows || f.Flows
+	return c
+}
+
 // CapabilityNote explains a false capability when the transport actually
 // supports the feature but WaMux has deferred it.
 func CapabilityNote(kind Kind, name string) string {
@@ -98,11 +112,11 @@ func CapabilityNote(kind Kind, name string) string {
 	}
 	switch name {
 	case "groups":
-		return "Cloud Groups API exists for Official Business Accounts; not implemented in WaMux"
+		return "Opt-in: set CLOUD_GROUPS=true (Official Business Accounts only)"
 	case "calls":
-		return "Cloud Calling API exists; not implemented in WaMux"
+		return "Opt-in: set CLOUD_CALLING=true; call media needs your own TURN/SFU"
 	case "flows":
-		return "Cloud Flows exist; not implemented in WaMux"
+		return "Opt-in: set CLOUD_FLOWS=true"
 	case "history":
 		return "No general history API; the SMB history webhook is separate"
 	}
@@ -174,6 +188,11 @@ type TemplateMessage struct {
 	Language      string
 	Components    any
 	OperationID   string
+	// MarketingMessages sends a marketing template through Meta's Marketing
+	// Messages API instead of /messages. ProductPolicy is "CLOUD_API_FALLBACK"
+	// (Meta's default) or "STRICT".
+	MarketingMessages bool
+	ProductPolicy     string
 }
 
 // LocationMessage is a transport-neutral location send.
@@ -345,4 +364,62 @@ type FlowMessage struct {
 	FlowMessageVersion string
 	ReplyTo            string
 	OperationID        string
+}
+
+// CarouselMessage is an interactive media carousel: 2 to 10 swipeable cards.
+type CarouselMessage struct {
+	To            string
+	Recipient     string
+	RecipientType string
+	Body          string
+	Cards         []CarouselCard
+	ReplyTo       string
+	OperationID   string
+}
+
+// CarouselCard is one card. It has an image or a video, and either one URL
+// button or quick-reply buttons.
+type CarouselCard struct {
+	ImageURL     string
+	VideoURL     string
+	Body         string
+	URLButton    *InteractiveButton
+	QuickReplies []InteractiveButton
+}
+
+// LocationRequestMessage asks the recipient to share their location.
+type LocationRequestMessage struct {
+	To            string
+	Recipient     string
+	RecipientType string
+	Body          string
+	ReplyTo       string
+	OperationID   string
+}
+
+// CallButtonMessage carries a button that starts a WhatsApp call to the business.
+type CallButtonMessage struct {
+	To            string
+	Recipient     string
+	RecipientType string
+	Body          string
+	DisplayText   string
+	TTLMinutes    int
+	Payload       string
+	ReplyTo       string
+	OperationID   string
+}
+
+// AddressMessage asks the recipient for a delivery address (India only).
+type AddressMessage struct {
+	To               string
+	Recipient        string
+	RecipientType    string
+	Body             string
+	Country          string
+	Values           map[string]any
+	SavedAddresses   []map[string]any
+	ValidationErrors map[string]string
+	ReplyTo          string
+	OperationID      string
 }

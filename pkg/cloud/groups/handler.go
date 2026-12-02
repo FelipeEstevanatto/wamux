@@ -2,6 +2,7 @@ package groups
 
 import (
 	"errors"
+	_ "github.com/felipeestevanatto/wamux/pkg/docmodels"
 	"net/http"
 
 	cloud_service "github.com/felipeestevanatto/wamux/pkg/cloud"
@@ -38,6 +39,13 @@ func (h *Handler) instance(c *gin.Context) (*instance_model.Instance, bool) {
 	return inst, true
 }
 
+// @Summary List groups
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups [get]
 func (h *Handler) List(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -51,6 +59,14 @@ func (h *Handler) List(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": items})
 }
 
+// @Summary Get a group
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id} [get]
 func (h *Handler) Get(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -64,6 +80,15 @@ func (h *Handler) Get(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Create a group
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Accept json
+// @Produce json
+// @Param body body docmodels.CloudGroupCreate true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups [post]
 func (h *Handler) Create(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -86,6 +111,14 @@ func (h *Handler) Create(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": item})
 }
 
+// @Summary Delete a group
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id} [delete]
 func (h *Handler) Delete(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -98,12 +131,30 @@ func (h *Handler) Delete(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "success"})
 }
 
+// @Summary List participants
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/participants [get]
 func (h *Handler) Participants(c *gin.Context) {
 	h.raw(c, func(inst *instance_model.Instance) ([]byte, error) {
 		return h.svc.Participants(c.Request.Context(), inst, c.Param("id"))
 	})
 }
 
+// @Summary Add participants
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body docmodels.CloudParticipants true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/participants [post]
 func (h *Handler) AddParticipants(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -124,6 +175,16 @@ func (h *Handler) AddParticipants(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Remove participants
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param id path string true "id"
+// @Param participant query string false "participant"
+// @Param participants query string false "participants"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/participants [delete]
 func (h *Handler) RemoveParticipant(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -141,18 +202,45 @@ func (h *Handler) RemoveParticipant(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Create an invite link
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/invite-link [post]
 func (h *Handler) InviteLink(c *gin.Context) {
 	h.raw(c, func(inst *instance_model.Instance) ([]byte, error) {
 		return h.svc.InviteLink(c.Request.Context(), inst, c.Param("id"))
 	})
 }
 
+// @Summary List join requests
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param id path string true "id"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/join-requests [get]
 func (h *Handler) JoinRequests(c *gin.Context) {
 	h.raw(c, func(inst *instance_model.Instance) ([]byte, error) {
 		return h.svc.JoinRequests(c.Request.Context(), inst, c.Param("id"))
 	})
 }
 
+// @Summary Approve or reject a join request
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param requestId path string true "requestId"
+// @Param body body docmodels.CloudAction true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/join-requests/{requestId} [post]
 func (h *Handler) DecideJoinRequest(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -170,6 +258,16 @@ func (h *Handler) DecideJoinRequest(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Update group settings
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/settings [post]
 func (h *Handler) UpdateSettings(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -188,6 +286,16 @@ func (h *Handler) UpdateSettings(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary Send a message to a group
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Accept json
+// @Produce json
+// @Param id path string true "id"
+// @Param body body object true "Request body"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/{id}/messages [post]
 func (h *Handler) Send(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {
@@ -206,6 +314,14 @@ func (h *Handler) Send(c *gin.Context) {
 	c.Data(http.StatusOK, "application/json", raw)
 }
 
+// @Summary List group events
+// @Description CLOUD_GROUPS=true. Official Business Accounts only.
+// @Tags Cloud API Groups
+// @Produce json
+// @Param groupId query string false "groupId"
+// @Success 200 {object} docmodels.CloudData "success"
+// @Failure 400 {object} object "Invalid request"
+// @Router /cloud/groups/events [get]
 func (h *Handler) ListEvents(c *gin.Context) {
 	inst, ok := h.instance(c)
 	if !ok {

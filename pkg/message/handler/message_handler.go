@@ -2,6 +2,7 @@ package message_handler
 
 import (
 	"errors"
+	"github.com/felipeestevanatto/wamux/pkg/cloud/httperr"
 	"io"
 	"net/http"
 
@@ -83,7 +84,9 @@ func (m *messageHandler) React(ctx *gin.Context) {
 
 	message, err := m.messageService.React(data, instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 
@@ -219,7 +222,9 @@ func (m *messageHandler) MarkRead(ctx *gin.Context) {
 
 	ts, err := m.messageService.MarkRead(data, instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 

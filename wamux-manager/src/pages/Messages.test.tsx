@@ -444,6 +444,32 @@ describe('Messages page', () => {
     expect(bubble?.querySelector('.ring-2')).toBeNull();
   });
 
+  it('refreshes only the newest page on a live event, with older pages loaded', async () => {
+    const full = Array.from({ length: 50 }, (_, i) => row(`p${i}`, `row ${i}`));
+    vi.mocked(messagesApi.getHistory)
+      .mockReset()
+      .mockResolvedValueOnce(full)
+      .mockResolvedValueOnce([row('old', 'older hit', { timestamp: '2025-01-01 10:00:00' })])
+      .mockResolvedValue([row('new', 'just arrived', { timestamp: '2027-01-01 10:00:00' }), ...full]);
+    vi.mocked(messagesApi.searchHistory).mockResolvedValue([
+      row('old', 'older hit', { timestamp: '2025-01-01 10:00:00' }),
+    ]);
+    await render();
+    await openChat();
+    await search('older');
+    await act(async () => document.querySelector('mark')?.closest('button')?.click());
+    await flush();
+    vi.mocked(messagesApi.getHistory).mockClear();
+
+    await act(async () => live.onEvent({ event: 'Message' }));
+    await flush(1000);
+
+    expect(messagesApi.getHistory).toHaveBeenCalledTimes(1);
+    expect(messagesApi.getHistory).toHaveBeenCalledWith('instance-token', CHAT, 50);
+    expect(document.querySelector('[data-message-id="new"]')).not.toBeNull();
+    expect(document.querySelector('[data-message-id="old"]')).not.toBeNull();
+  });
+
   it('opens the original when the hit is an edit', async () => {
     vi.mocked(messagesApi.searchHistory).mockResolvedValue([
       row('edit-row', 'new text', { message_type: 'edit', quoted_message_id: 'm1' }),

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -133,7 +134,20 @@ func randomState() (string, error) {
 
 // StartEmbeddedSignup creates a short-lived, instance-scoped state. The URL is
 // a Facebook Login for Business dialog; the token is never placed in it.
+// EmbeddedOptions adjusts the Embedded Signup flow.
+type EmbeddedOptions struct {
+	// Coexistence onboards a number already in use with the WhatsApp Business
+	// app, keeping the app working next to the API.
+	Coexistence bool `json:"coexistence"`
+}
+
+// StartEmbeddedSignup starts the default Embedded Signup flow.
 func (s *Service) StartEmbeddedSignup(instance *instance_model.Instance) (*EmbeddedStart, error) {
+	return s.StartEmbeddedSignupWith(instance, EmbeddedOptions{})
+}
+
+// StartEmbeddedSignupWith starts Embedded Signup with options.
+func (s *Service) StartEmbeddedSignupWith(instance *instance_model.Instance, opts EmbeddedOptions) (*EmbeddedStart, error) {
 	if s.cfg == nil || strings.TrimSpace(s.cfg.CloudAPIEmbeddedConfigID) == "" || strings.TrimSpace(s.cfg.CloudAPIEmbeddedRedirectURI) == "" {
 		return nil, &APIError{Status: http.StatusServiceUnavailable, Code: "cloud_embedded_not_configured", Message: "Embedded Signup needs CLOUD_API_EMBEDDED_CONFIG_ID and CLOUD_API_EMBEDDED_REDIRECT_URI"}
 	}
@@ -168,8 +182,18 @@ func (s *Service) StartEmbeddedSignup(instance *instance_model.Instance) (*Embed
 	q.Set("override_default_response_type", "true")
 	q.Set("redirect_uri", s.cfg.CloudAPIEmbeddedRedirectURI)
 	q.Set("state", state)
+	if opts.Coexistence {
+		// The same extras the Embedded Signup JS SDK passes to FB.login. Meta
+		// documents featureType for the SDK launch; on Embedded Signup v5 the
+		// business app onboarding is on by default.
+		extras, _ := json.Marshal(map[string]any{
+			"setup": map[string]any{}, "featureType": "whatsapp_business_app_onboarding",
+			"sessionInfoVersion": "3",
+		})
+		q.Set("extras", string(extras))
+	}
 	return &EmbeddedStart{
-		URL:   "https://www.facebook.com/v27.0/dialog/oauth?" + q.Encode(),
+		URL:   "https://www.facebook.com/" + s.graphVersion() + "/dialog/oauth?" + q.Encode(),
 		State: state,
 	}, nil
 }

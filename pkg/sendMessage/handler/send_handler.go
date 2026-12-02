@@ -41,6 +41,9 @@ type SendHandler interface {
 	SendCatalog(ctx *gin.Context)
 	SendProductList(ctx *gin.Context)
 	SendContactRequest(ctx *gin.Context)
+	SendLocationRequest(ctx *gin.Context)
+	SendCallButton(ctx *gin.Context)
+	SendAddress(ctx *gin.Context)
 }
 
 // cloudExtras is implemented by the send router. Keeping it optional avoids
@@ -49,6 +52,9 @@ type cloudExtras interface {
 	SendCatalog(*send_service.CatalogStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
 	SendProductList(*send_service.ProductListStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
 	SendContactRequest(*send_service.ContactRequestStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
+	SendLocationRequest(*send_service.LocationRequestStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
+	SendCallButton(*send_service.CallButtonStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
+	SendAddress(*send_service.AddressMessageStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
 }
 
 type sendHandler struct {
@@ -1000,6 +1006,16 @@ func (s *sendHandler) SendTemplate(ctx *gin.Context) {
 }
 
 // SendCatalog sends a Cloud catalog message.
+// @Summary Send a catalog message
+// @Description Cloud API only: opens the business catalog.
+// @Tags Send Message
+// @Accept json
+// @Produce json
+// @Param message body send_service.CatalogStruct true "Message data"
+// @Success 200 {object} docmodels.Envelope{data=docmodels.MessageSend} "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
+// @Failure 422 {object} docmodels.ErrorResponse "Unsupported on this channel, or Cloud window closed"
+// @Router /send/catalog [post]
 func (s *sendHandler) SendCatalog(ctx *gin.Context) {
 	instance, ok := ctx.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -1029,6 +1045,16 @@ func (s *sendHandler) SendCatalog(ctx *gin.Context) {
 }
 
 // SendProductList sends a Cloud catalog-backed multi-product message.
+// @Summary Send a product list
+// @Description Cloud API only: several catalog products in sections.
+// @Tags Send Message
+// @Accept json
+// @Produce json
+// @Param message body send_service.ProductListStruct true "Message data"
+// @Success 200 {object} docmodels.Envelope{data=docmodels.MessageSend} "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
+// @Failure 422 {object} docmodels.ErrorResponse "Unsupported on this channel, or Cloud window closed"
+// @Router /send/product-list [post]
 func (s *sendHandler) SendProductList(ctx *gin.Context) {
 	instance, ok := ctx.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -1058,6 +1084,17 @@ func (s *sendHandler) SendProductList(ctx *gin.Context) {
 }
 
 // SendContactRequest sends a Cloud contact-request interactive message.
+// @Summary Ask for the recipient's contact
+// @Description Cloud API only: a button that shares the recipient's contact card.
+// @Tags Send Message
+// @Accept json
+// @Produce json
+// @Param message body send_service.ContactRequestStruct true "Message data"
+// @Success 200 {object} docmodels.Envelope{data=docmodels.MessageSend} "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
+// @Failure 422 {object} docmodels.ErrorResponse "Unsupported on this channel, or Cloud window closed"
+// @Router /send/contact-request [post]
+// @Router /send/request-contact-info [post]
 func (s *sendHandler) SendContactRequest(ctx *gin.Context) {
 	instance, ok := ctx.MustGet("instance").(*instance_model.Instance)
 	if !ok {
@@ -1120,4 +1157,90 @@ func writeSendError(ctx *gin.Context, err error) {
 	default:
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 	}
+}
+
+// cloudOnly binds a Cloud-only send body, checks the target and runs send.
+func cloudOnly[T any](ctx *gin.Context, svc send_service.SendService, target func(*T) (string, string), send func(cloudExtras, *T, *instance_model.Instance) (*send_service.MessageSendStruct, error)) {
+	instance, ok := ctx.MustGet("instance").(*instance_model.Instance)
+	if !ok {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
+		return
+	}
+	data := new(T)
+	if err := ctx.ShouldBindJSON(data); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if number, recipient := target(data); number == "" && recipient == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "phone number or recipient is required"})
+		return
+	}
+	extras, ok := svc.(cloudExtras)
+	if !ok {
+		ctx.JSON(http.StatusNotImplemented, gin.H{"error": "not_implemented_on_channel", "message": "this message type is not supported on this channel"})
+		return
+	}
+	message, err := send(extras, data, instance)
+	if err != nil {
+		writeSendError(ctx, err)
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"message": "success", "data": message})
+}
+
+// SendLocationRequest asks the recipient to share their location (Cloud).
+// @Summary Ask for the recipient's location
+// @Description Cloud API only. The answer arrives as a location message.
+// @Tags Send Message
+// @Accept json
+// @Produce json
+// @Param message body send_service.LocationRequestStruct true "Message data"
+// @Success 200 {object} docmodels.Envelope{data=docmodels.MessageSend} "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
+// @Failure 422 {object} docmodels.ErrorResponse "Unsupported on this channel, or Cloud window closed"
+// @Router /send/location-request [post]
+func (s *sendHandler) SendLocationRequest(ctx *gin.Context) {
+	cloudOnly(ctx, s.sendMessageService,
+		func(d *send_service.LocationRequestStruct) (string, string) { return d.Number, d.Recipient },
+		func(e cloudExtras, d *send_service.LocationRequestStruct, i *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+			return e.SendLocationRequest(d, i)
+		})
+}
+
+// SendCallButton sends a button that calls the business (Cloud).
+// @Summary Send a call button
+// @Description Cloud API only: a button that starts a WhatsApp call to the business. payload returns as cta_payload on call webhooks.
+// @Tags Send Message
+// @Accept json
+// @Produce json
+// @Param message body send_service.CallButtonStruct true "Message data"
+// @Success 200 {object} docmodels.Envelope{data=docmodels.MessageSend} "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
+// @Failure 422 {object} docmodels.ErrorResponse "Unsupported on this channel, or Cloud window closed"
+// @Router /send/call-button [post]
+func (s *sendHandler) SendCallButton(ctx *gin.Context) {
+	cloudOnly(ctx, s.sendMessageService,
+		func(d *send_service.CallButtonStruct) (string, string) { return d.Number, d.Recipient },
+		func(e cloudExtras, d *send_service.CallButtonStruct, i *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+			return e.SendCallButton(d, i)
+		})
+}
+
+// SendAddress asks for a delivery address (Cloud, India only).
+// @Summary Ask for a delivery address
+// @Description Cloud API only, India only (country IN). The answer arrives in data.nfmReply.
+// @Tags Send Message
+// @Accept json
+// @Produce json
+// @Param message body send_service.AddressMessageStruct true "Message data"
+// @Success 200 {object} docmodels.Envelope{data=docmodels.MessageSend} "success"
+// @Failure 400 {object} docmodels.ErrorResponse "Error on validation"
+// @Failure 422 {object} docmodels.ErrorResponse "Unsupported on this channel, or Cloud window closed"
+// @Router /send/address [post]
+func (s *sendHandler) SendAddress(ctx *gin.Context) {
+	cloudOnly(ctx, s.sendMessageService,
+		func(d *send_service.AddressMessageStruct) (string, string) { return d.Number, d.Recipient },
+		func(e cloudExtras, d *send_service.AddressMessageStruct, i *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+			return e.SendAddress(d, i)
+		})
 }

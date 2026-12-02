@@ -15,9 +15,13 @@ func (s *Service) publishMessage(inst *instance_model.Instance, value messageVal
 	if s.events == nil || inst == nil {
 		return
 	}
-	chatJID := phoneJID(msg.From)
-	if chatJID == "" {
-		chatJID = contactID
+	senderJID := phoneJID(msg.From)
+	if senderJID == "" {
+		senderJID = contactID
+	}
+	chatJID := senderJID
+	if msg.GroupID != "" {
+		chatJID = msg.GroupID
 	}
 	body := map[string]any{"conversation": text}
 	if media != nil {
@@ -29,17 +33,115 @@ func (s *Service) publishMessage(inst *instance_model.Instance, value messageVal
 			},
 		}
 	}
-	payload := map[string]any{
-		"event": "Message", "instanceId": inst.Id, "instanceName": inst.Name, "channel": "cloud",
-		"data": map[string]any{
-			"key":      map[string]any{"remoteJid": chatJID, "fromMe": false, "id": msg.ID},
-			"pushName": contact.Profile.Name, "message": body, "messageType": messageType,
-			"messageTimestamp": ts.Unix(), "source": sourceFor(msg.From, contactID),
-			"contactId": contactID, "bsuid": msg.FromUserID, "parentBsuid": contact.ParentUserID,
-			"username": contact.Profile.Username, "waId": msg.From,
-		},
+	if loc := msg.Location; loc != nil {
+		body["locationMessage"] = map[string]any{
+			"degreesLatitude": loc.Latitude, "degreesLongitude": loc.Longitude,
+			"name": loc.Name, "address": loc.Address,
+		}
 	}
-	s.emit(inst, "message", payload)
+	key := map[string]any{"remoteJid": chatJID, "fromMe": false, "id": msg.ID}
+	if msg.GroupID != "" {
+		key["participant"] = senderJID
+	}
+	data := map[string]any{
+		"key":      key,
+		"pushName": contact.Profile.Name, "message": body, "messageType": messageType,
+		"messageTimestamp": ts.Unix(), "source": sourceFor(msg.From, contactID),
+		"contactId": contactID, "bsuid": msg.FromUserID,
+		"parentBsuid": firstNonEmpty(contact.ParentUserID, msg.FromParentUserID),
+		"username":    contact.Profile.Username, "waId": msg.From,
+
+		// The same keys a whatsmeow Message event has, so one parser can read
+		// both channels: data.Info.Chat/ID/PushName and data.Message.
+		"Info": map[string]any{
+			"Chat": chatJID, "Sender": senderJID, "ID": msg.ID, "IsFromMe": false,
+			"IsGroup": msg.GroupID != "", "PushName": contact.Profile.Name,
+			"Timestamp": ts.UTC().Format(time.RFC3339), "Type": whatsmeowInfoType(media),
+		},
+		"Message": body,
+	}
+	if msg.GroupID != "" {
+		data["groupId"] = msg.GroupID
+	}
+	if r := nfmReply(msg); r != nil {
+		data["nfmReply"] = r
+	}
+	if ctx := msg.Context; ctx != nil && ctx.ID != "" {
+		data["quoted"] = map[string]any{"stanzaID": ctx.ID, "participant": phoneJID(ctx.From)}
+		data["isQuoted"] = true
+	}
+	if ctx := msg.Context; ctx != nil && ctx.Forwarded {
+		data["isForwarded"] = true
+	}
+	reply := buttonReply(msg)
+	if reply != nil {
+		data["reply"] = reply
+	}
+	if len(msg.raw) > 0 {
+		data["cloudMessage"] = msg.raw
+	}
+	s.emit(inst, "message", map[string]any{
+		"event": "Message", "instanceId": inst.Id, "instanceName": inst.Name, "channel": "cloud",
+		"data": data,
+	})
+	if reply != nil {
+		s.publishButtonClick(inst, msg, chatJID, contact, ts, reply)
+	}
+}
+
+// nfmReply is the answer to an address message or a Flow, with response_json
+// decoded when it is valid JSON.
+func nfmReply(msg inboundMessage) map[string]any {
+	if msg.Interactive == nil || msg.Interactive.NfmReply == nil {
+		return nil
+	}
+	r := msg.Interactive.NfmReply
+	out := map[string]any{"name": r.Name, "body": r.Body, "responseJson": r.ResponseJSON}
+	var parsed any
+	if json.Unmarshal([]byte(r.ResponseJSON), &parsed) == nil {
+		out["response"] = parsed
+	}
+	return out
+}
+
+// whatsmeowInfoType is MessageInfo.Type as whatsmeow sets it: "media" or "text".
+func whatsmeowInfoType(media *mediaObject) string {
+	if media != nil {
+		return "media"
+	}
+	return "text"
+}
+
+// buttonReply describes a tap on a reply button, a list row or a template quick
+// reply. type uses the names the whatsmeow ButtonClick event uses.
+func buttonReply(msg inboundMessage) map[string]any {
+	if b := msg.Button; b != nil {
+		return map[string]any{"type": "template_button_reply", "id": b.Payload, "title": b.Text}
+	}
+	if in := msg.Interactive; in != nil {
+		if r := in.ButtonReply; r != nil {
+			return map[string]any{"type": "buttons_response", "id": r.ID, "title": r.Title}
+		}
+		if r := in.ListReply; r != nil {
+			return map[string]any{"type": "list_response", "id": r.ID, "title": r.Title}
+		}
+	}
+	return nil
+}
+
+// publishButtonClick emits the ButtonClick event in the whatsmeow channel's
+// shape, so a bot that branches on buttonId works on both channels.
+func (s *Service) publishButtonClick(inst *instance_model.Instance, msg inboundMessage, chatJID string, contact webhookContact, ts time.Time, reply map[string]any) {
+	phone := digits(msg.From)
+	s.emit(inst, "buttonclick", map[string]any{
+		"event": "ButtonClick", "instanceId": inst.Id, "instanceName": inst.Name, "channel": "cloud",
+		"data": map[string]any{
+			"buttonId": reply["id"], "buttonText": reply["title"], "type": reply["type"],
+			"phone": phone, "jid": chatJID, "pushName": contact.Profile.Name,
+			"messageId": msg.ID, "chat": chatJID, "fromMe": false, "timestamp": ts.Unix(),
+			"extraData": reply, "bsuid": msg.FromUserID,
+		},
+	})
 }
 
 func (s *Service) publishReceipt(inst *instance_model.Instance, status inboundStatus, apiStatus, code, message string) {
@@ -47,7 +149,10 @@ func (s *Service) publishReceipt(inst *instance_model.Instance, status inboundSt
 		return
 	}
 	chatJID := ""
-	if strings.TrimSpace(status.RecipientID) != "" {
+	switch {
+	case strings.EqualFold(status.RecipientType, "group"):
+		chatJID = status.RecipientID
+	case strings.TrimSpace(status.RecipientID) != "":
 		chatJID = phoneJID(status.RecipientID)
 	}
 	if chatJID == "" {
@@ -61,6 +166,42 @@ func (s *Service) publishReceipt(inst *instance_model.Instance, status inboundSt
 	if code != "" || message != "" {
 		data["error"] = map[string]any{"code": code, "message": message}
 	}
+	// The same keys a whatsmeow Receipt event has. whatsmeow names a delivery
+	// receipt "" and a read receipt "read"; other Cloud statuses keep only
+	// status above.
+	if status.RecipientParentUserID != "" {
+		data["recipientParentUserId"] = status.RecipientParentUserID
+	}
+	if strings.EqualFold(status.RecipientType, "group") {
+		data["recipientType"] = "group"
+		data["groupId"] = status.RecipientID
+		data["participant"] = status.RecipientParticipantID
+	}
+	// Billing and tracking: what Meta charged (or that it was free), and the
+	// biz_opaque_callback_data echoed from the send.
+	if len(status.Pricing) > 0 {
+		data["pricing"] = status.Pricing
+	}
+	if len(status.Conversation) > 0 {
+		data["conversation"] = status.Conversation
+	}
+	if status.BizOpaqueCallbackData != "" {
+		data["bizOpaqueCallbackData"] = status.BizOpaqueCallbackData
+	}
+	if len(status.raw) > 0 {
+		data["cloudStatus"] = status.raw
+	}
+
+	data["Chat"] = chatJID
+	data["MessageIDs"] = []string{status.ID}
+	data["IsFromMe"] = true
+	switch apiStatus {
+	case "Delivered":
+		data["Type"] = ""
+	case "Read":
+		data["Type"] = "read"
+	}
+	data["Timestamp"] = parseCloudTimestamp(status.Timestamp).UTC().Format(time.RFC3339)
 	s.emit(inst, "receipt", map[string]any{
 		"event": "Receipt", "instanceId": inst.Id, "instanceName": inst.Name,
 		"channel": "cloud", "data": data,
@@ -92,7 +233,10 @@ func (s *Service) emit(inst *instance_model.Instance, queueSuffix string, payloa
 		return
 	}
 	go s.events.CallWebhook(inst, strings.ToLower(inst.Id+"."+queueSuffix), data)
-	if s.events != nil {
+	// Like the whatsmeow channel, only hand off to the global queues when one is
+	// on; SendToGlobalQueues checks again, but would cost a goroutine and a log
+	// line per event otherwise.
+	if s.cfg != nil && (s.cfg.AmqpGlobalEnabled || s.cfg.NatsGlobalEnabled) {
 		if event, _ := payload["event"].(string); event != "" {
 			go s.events.SendToGlobalQueues(event, data, inst.Id)
 		}

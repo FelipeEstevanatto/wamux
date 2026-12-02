@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for the legal pages (Terms / Privacy). Prefixed keys. */
-export const legalNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const legalNs: Namespace = {
   pt: {
     'legal.updatedDate': '24 de setembro de 2026',
 
@@ -240,3 +239,5 @@ export const legalNs: {
       'This text is a sample template for self-hosted installations. Review and adapt it with legal support before using it in production.',
   },
 };
+
+registerNamespace(legalNs);

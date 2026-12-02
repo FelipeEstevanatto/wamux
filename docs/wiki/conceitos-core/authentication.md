@@ -161,7 +161,7 @@ POST /instance/create
 **Mensagens**:
 - Enviar texto: `POST /send/text`
 - Enviar mídia: `POST /send/media`
-- Enviar áudio: `POST /send/audio`
+- Enviar áudio: `POST /send/media` com `"type": "audio"`
 - Reagir: `POST /message/react`
 - Marcar como lida: `POST /message/markread`
 

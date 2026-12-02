@@ -15,6 +15,7 @@ import { cn } from "@/utils/cn";
 import { proxyFormDirty, sameMembers } from "@/utils/settingsDirty";
 import { updateInstanceInCache } from '@/hooks/useInstances';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/instanceSettings';
 
 const webhookSchema = z.object({
   webhookUrl: z.string().url("instanceSettings.validation.invalidUrl").optional().or(z.literal("")),

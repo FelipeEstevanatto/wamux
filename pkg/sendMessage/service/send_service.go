@@ -79,6 +79,11 @@ type TemplateStruct struct {
 	Language      string `json:"language" example:"en_US"`
 	Components    any    `json:"components,omitempty"`
 	Id            string `json:"id,omitempty"`
+	// Cloud only: send a marketing template through Meta's Marketing Messages
+	// API, which optimises delivery. productPolicy is CLOUD_API_FALLBACK
+	// (default) or STRICT.
+	MarketingMessages bool   `json:"marketingMessages,omitempty" example:"false"`
+	ProductPolicy     string `json:"productPolicy,omitempty" example:"CLOUD_API_FALLBACK"`
 }
 
 type sendService struct {
@@ -844,14 +849,12 @@ func (s *sendService) checkSingleUserExists(client *whatsmeow.Client, phone stri
 	return remoteJID, true, nil
 }
 
+// urlPattern is compiled once: findURL runs on every text send, and compiling
+// the pattern per call cost ~7.4 µs and 50 allocations against ~0.75 µs and none.
+var urlPattern = regexp.MustCompile(`http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+`)
+
 func findURL(text string) string {
-	urlRegex := `http[s]?://(?:[a-zA-Z]|[0-9]|[$-_@.&+]|[!*\\(\\),]|(?:%[0-9a-fA-F][0-9a-fA-F]))+`
-	re := regexp.MustCompile(urlRegex)
-	urls := re.FindAllString(text, -1)
-	if len(urls) > 0 {
-		return urls[0]
-	}
-	return ""
+	return urlPattern.FindString(text)
 }
 
 func (s *sendService) SendText(data *TextStruct, instance *instance_model.Instance) (*MessageSendStruct, error) {
@@ -3066,21 +3069,10 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 	postMap["data"] = messageData
 
 	if isMedia && s.config.WebhookFiles {
-		// Convertendo a mensagem para map usando json marshal/unmarshal (só aqui,
-		// porque é preciso injetar a chave base64).
-		msgBytes, err := json.Marshal(messageSent.Message)
-		if err != nil {
-			return nil, fmt.Errorf("failed to marshal message: %v", err)
-		}
-
-		var msgMap map[string]interface{}
-		if err := json.Unmarshal(msgBytes, &msgMap); err != nil {
-			return nil, fmt.Errorf("failed to unmarshal message: %v", err)
-		}
-		if msgMap == nil {
-			msgMap = make(map[string]interface{})
-		}
-		messageData["Message"] = msgMap
+		// The media keys go next to the message's own fields, so the message is
+		// wrapped rather than converted to a map and back (see sentMediaMessage).
+		body := &sentMediaMessage{Message: messageSent.Message}
+		messageData["Message"] = body
 
 		img := msg.GetImageMessage()
 		audio := msg.GetAudioMessage()
@@ -3094,7 +3086,7 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 			size = int64(len(data.MediaData))
 		}
 		if size > s.config.WebhookBase64MaxBytes {
-			msgMap["base64Omitted"] = true
+			body.Base64Omitted = true
 		} else {
 			// Reuse the bytes the caller already uploaded instead of downloading the
 			// media back from WhatsApp (a full round trip plus a second in-memory
@@ -3124,7 +3116,8 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 			}
 
 			if err == nil {
-				msgMap["base64"] = base64.StdEncoding.EncodeToString(mediaBytes)
+				encoded := base64.StdEncoding.EncodeToString(mediaBytes)
+				body.Base64 = &encoded
 			}
 		}
 	}
@@ -3665,6 +3658,17 @@ func (s *sendService) sendStatusMedia(client *whatsmeow.Client, data *StatusMedi
 	return messageSent, nil
 }
 
+// sentMediaMessage is a sent media message with the keys the SendMessage webhook
+// adds next to its fields. It replaces encoding the message, decoding it into a
+// map to add them and encoding it again; integers above 2^53 also stay exact
+// instead of passing through float64.
+type sentMediaMessage struct {
+	*waE2E.Message
+	// A pointer, because the map path sent "base64": "" for empty media.
+	Base64        *string `json:"base64,omitempty"`
+	Base64Omitted bool    `json:"base64Omitted,omitempty"`
+}
+
 // addInstanceIdentity attaches the routing fields every event carries. The token
 // is omitted when WEBHOOK_INCLUDE_TOKEN=false; the id and name are not secrets
 // and are always present.
@@ -3681,17 +3685,8 @@ func (s *sendService) sendStatusWebhook(messageSent *MessageSendStruct, instance
 	postMap["event"] = "SendStatus"
 	messageData := make(map[string]interface{})
 	messageData["Info"] = messageSent.Info
-	msgBytes, err := json.Marshal(messageSent.Message)
-	if err != nil {
-		s.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to marshal status message: %v", instance.Id, err)
-		return
-	}
-	var msgMap map[string]interface{}
-	if err := json.Unmarshal(msgBytes, &msgMap); err != nil {
-		s.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to unmarshal status message: %v", instance.Id, err)
-		return
-	}
-	messageData["Message"] = msgMap
+	// The typed message encodes to the same object a map round trip produced.
+	messageData["Message"] = messageSent.Message
 	messageData["MessageContextInfo"] = messageSent.MessageContextInfo
 	postMap["data"] = messageData
 	s.addInstanceIdentity(postMap, instance)
@@ -3893,4 +3888,45 @@ type ProductListStruct struct {
 	Footer        string               `json:"footer,omitempty"`
 	Sections      []ProductListSection `json:"sections"`
 	Quoted        QuotedStruct         `json:"quoted,omitempty"`
+}
+
+// LocationRequestStruct is the body for POST /send/location-request (Cloud).
+type LocationRequestStruct struct {
+	Number        string       `json:"number" example:"5511999999999"`
+	Recipient     string       `json:"recipient,omitempty" example:"US.13491208655302741918"`
+	RecipientType string       `json:"recipientType,omitempty" example:"individual"`
+	Id            string       `json:"id,omitempty"`
+	Body          string       `json:"body" example:"Where should we deliver?"`
+	Quoted        QuotedStruct `json:"quoted,omitempty"`
+}
+
+// CallButtonStruct is the body for POST /send/call-button (Cloud).
+type CallButtonStruct struct {
+	Number        string `json:"number" example:"5511999999999"`
+	Recipient     string `json:"recipient,omitempty" example:"US.13491208655302741918"`
+	RecipientType string `json:"recipientType,omitempty" example:"individual"`
+	Id            string `json:"id,omitempty"`
+	Body          string `json:"body" example:"Talk to our team"`
+	// Button label, at most 20 characters. Meta's default is "Call Now".
+	DisplayText string `json:"displayText,omitempty" example:"Call us"`
+	// How long the button works, 1 to 43200 minutes. Meta's default is 7 days.
+	TTLMinutes int `json:"ttlMinutes,omitempty" example:"1440"`
+	// Returned as cta_payload on the calls webhook when the call starts.
+	Payload string       `json:"payload,omitempty" example:"order-123"`
+	Quoted  QuotedStruct `json:"quoted,omitempty"`
+}
+
+// AddressMessageStruct is the body for POST /send/address (Cloud, India only).
+type AddressMessageStruct struct {
+	Number        string `json:"number" example:"919999999999"`
+	Recipient     string `json:"recipient,omitempty"`
+	RecipientType string `json:"recipientType,omitempty" example:"individual"`
+	Id            string `json:"id,omitempty"`
+	Body          string `json:"body" example:"Please confirm your delivery address"`
+	// Country code; Meta supports only IN.
+	Country          string            `json:"country,omitempty" example:"IN"`
+	Values           map[string]any    `json:"values,omitempty"`
+	SavedAddresses   []map[string]any  `json:"savedAddresses,omitempty"`
+	ValidationErrors map[string]string `json:"validationErrors,omitempty"`
+	Quoted           QuotedStruct      `json:"quoted,omitempty"`
 }

@@ -746,6 +746,50 @@ curl -X POST http://localhost:8081/group/participant \
 
 ---
 
+## Configurações do Grupo
+
+**Endpoint**: `POST /group/settings`
+
+Requer ser admin. `action`:
+
+| `action` | Efeito |
+|---|---|
+| `announcement` | Só admins enviam mensagens |
+| `not_announcement` | Todos enviam |
+| `locked` | Só admins editam nome, foto e descrição |
+| `unlocked` | Todos editam |
+
+```json
+{ "groupJid": "120363000000000000@g.us", "action": "announcement" }
+```
+
+## Pedidos de Entrada
+
+Para grupos com aprovação de entrada ligada (requer ser admin).
+
+**Listar pendentes**: `POST /group/requestparticipants`
+
+```json
+{ "groupJid": "120363000000000000@g.us" }
+```
+
+Cada pedido traz `JID`, `RequestedAt` e `PushName`.
+
+**Aprovar ou recusar**: `POST /group/updaterequestparticipants`
+
+```json
+{
+  "groupJid": "120363000000000000@g.us",
+  "action": "approve",
+  "participants": ["5511999999999"]
+}
+```
+
+`action` é `approve` ou `reject`.
+
+---
+
+
 ## Boas Práticas
 
 ### 1. Verificar Permissões

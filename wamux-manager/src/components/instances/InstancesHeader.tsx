@@ -6,6 +6,7 @@
 import { Plus } from 'lucide-react';
 import BaseHeader, { type HeaderAction } from '../base/BaseHeader';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/instances';
 
 interface InstancesHeaderProps {
   totalCount: number;

@@ -81,6 +81,62 @@ definitions:
           type: string
         type: array
     type: object
+  github_com_felipeestevanatto_wamux_pkg_cloud.BusinessProfile:
+    properties:
+      about:
+        type: string
+      address:
+        type: string
+      description:
+        type: string
+      email:
+        type: string
+      profilePictureUrl:
+        type: string
+      vertical:
+        type: string
+      websites:
+        items:
+          type: string
+        type: array
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput:
+    properties:
+      accessToken:
+        type: string
+      appId:
+        type: string
+      businessId:
+        type: string
+      displayPhoneNumber:
+        type: string
+      enforceWindow:
+        type: boolean
+      phoneNumberId:
+        type: string
+      tokenExpiresAt:
+        type: string
+      wabaId:
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_cloud.EmbeddedOptions:
+    properties:
+      coexistence:
+        description: |-
+          Coexistence onboards a number already in use with the WhatsApp Business
+          app, keeping the app working next to the API.
+        type: boolean
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput:
+    properties:
+      category:
+        type: string
+      components: {}
+      language:
+        type: string
+      name:
+        type: string
+    type: object
   github_com_felipeestevanatto_wamux_pkg_community_service.AddParticipantStruct:
     properties:
       communityJid:
@@ -161,6 +217,185 @@ definitions:
           $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CheckUser'
         type: array
     type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudAction:
+    properties:
+      action:
+        example: approve
+        type: string
+      extra:
+        additionalProperties: true
+        type: object
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudApp:
+    properties:
+      appId:
+        example: "1234567890"
+        type: string
+      appSecret:
+        example: app-secret
+        type: string
+      graphVersion:
+        example: v27.0
+        type: string
+      verifyToken:
+        example: my-verify-token
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCatalog:
+    properties:
+      name:
+        example: Main catalog
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCoexistenceSync:
+    properties:
+      types:
+        description: contacts and/or history; both when omitted.
+        example:
+        - contacts
+        - history
+        items:
+          type: string
+        type: array
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData:
+    properties:
+      data: {}
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudEmbeddedSelect:
+    properties:
+      phoneNumberId:
+        example: "112233445566778"
+        type: string
+      state:
+        example: b5f0...
+        type: string
+      wabaId:
+        example: "102030405060708"
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudFlowSend:
+    properties:
+      body:
+        example: Book your appointment
+        type: string
+      flowAction:
+        example: navigate
+        type: string
+      flowActionPayload: {}
+      flowCta:
+        example: Book
+        type: string
+      flowMessageVersion:
+        example: "3"
+        type: string
+      flowToken:
+        type: string
+      footer:
+        type: string
+      header:
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudGroupCreate:
+    properties:
+      description:
+        example: Customer support group
+        type: string
+      participants:
+        example:
+        - "5511999999999"
+        items:
+          type: string
+        type: array
+      subject:
+        example: Support
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudImage:
+    properties:
+      image:
+        example: https://example.com/logo.jpg
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudMarkRead:
+    properties:
+      messageId:
+        example: wamid.HBgM...
+        type: string
+      typing:
+        description: Also shows "typing..." to the user until the next message (up
+          to 25 s).
+        example: true
+        type: boolean
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudParticipants:
+    properties:
+      participants:
+        example:
+        - "5511999999999"
+        items:
+          type: string
+        type: array
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin:
+    properties:
+      pin:
+        example: "123456"
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudReconcile:
+    properties:
+      newBsuid:
+        example: US.222
+        type: string
+      oldBsuid:
+        example: US.111
+        type: string
+      parentBsuid:
+        type: string
+      waId:
+        example: "5511999999999"
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudRequestCode:
+    properties:
+      language:
+        example: pt_BR
+        type: string
+      method:
+        enum:
+        - SMS
+        - VOICE
+        example: SMS
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudSend:
+    properties:
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      waId:
+        example: "5511999999999"
+        type: string
+      wamid:
+        example: wamid.HBgM...
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_docmodels.CloudVerifyCode:
+    properties:
+      code:
+        example: "123456"
+        type: string
+    type: object
   github_com_felipeestevanatto_wamux_pkg_docmodels.Community:
     properties:
       JID:
@@ -197,6 +432,9 @@ definitions:
         type: boolean
       Name:
         example: Minha Instancia
+        type: string
+      channel:
+        example: WHATSAPP-BUSINESS
         type: string
     type: object
   github_com_felipeestevanatto_wamux_pkg_docmodels.Contact:
@@ -430,6 +668,9 @@ definitions:
       ignoreStatus:
         example: false
         type: boolean
+      integration:
+        example: WHATSAPP-BAILEYS
+        type: string
       jid:
         example: 5511999999999:7@s.whatsapp.net
         type: string
@@ -582,6 +823,11 @@ definitions:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageInfo'
       Message:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageBody'
+      channel:
+        example: cloud
+        type: string
+      cloud:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudSend'
     type: object
   github_com_felipeestevanatto_wamux_pkg_docmodels.MessageStats:
     properties:
@@ -1256,7 +1502,11 @@ definitions:
     properties:
       advancedSettings:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_instance_model.AdvancedSettings'
+      cloud:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput'
       instanceId:
+        type: string
+      integration:
         type: string
       name:
         type: string
@@ -1698,6 +1948,40 @@ definitions:
         example: "2026-01-15T10:30:00Z"
         type: string
     type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.AddressMessageStruct:
+    properties:
+      body:
+        example: Please confirm your delivery address
+        type: string
+      country:
+        description: Country code; Meta supports only IN.
+        example: IN
+        type: string
+      id:
+        type: string
+      number:
+        example: "919999999999"
+        type: string
+      quoted:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        type: string
+      recipientType:
+        example: individual
+        type: string
+      savedAddresses:
+        items:
+          additionalProperties: {}
+          type: object
+        type: array
+      validationErrors:
+        additionalProperties:
+          type: string
+        type: object
+      values:
+        additionalProperties: {}
+        type: object
+    type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.AlbumContainer:
     properties:
       expectedImageCount:
@@ -1889,6 +2173,12 @@ definitions:
         allOf:
         - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
         description: Quoted (reply-to) context.
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       title:
         description: Header title (required).
         example: Oferta especial
@@ -1897,6 +2187,39 @@ definitions:
         description: Optional video URL used as header for reply-only buttons.
         example: https://example.com/header.mp4
         type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CallButtonStruct:
+    properties:
+      body:
+        example: Talk to our team
+        type: string
+      displayText:
+        description: Button label, at most 20 characters. Meta's default is "Call
+          Now".
+        example: Call us
+        type: string
+      id:
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      payload:
+        description: Returned as cta_payload on the calls webhook when the call starts.
+        example: order-123
+        type: string
+      quoted:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
+      ttlMinutes:
+        description: How long the button works, 1 to 43200 minutes. Meta's default
+          is 7 days.
+        example: 1440
+        type: integer
     type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CarouselButtonStruct:
     properties:
@@ -2014,6 +2337,61 @@ definitions:
         - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
         description: Quoted (reply-to) context.
     type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CatalogStruct:
+    properties:
+      body:
+        example: Confira nosso catalogo
+        type: string
+      footer:
+        example: WaMux
+        type: string
+      id:
+        example: 3EB0A1B2C3D4E5F6A7B8C9
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      quoted:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
+      thumbnailProductRetailerId:
+        example: SKU-001
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CloudSendInfo:
+    properties:
+      recipient:
+        type: string
+      waId:
+        type: string
+      wamid:
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactRequestStruct:
+    properties:
+      body:
+        example: Compartilhe um contato
+        type: string
+      id:
+        example: 3EB0A1B2C3D4E5F6A7B8C9
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      quoted:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
+    type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactStruct:
     properties:
       delay:
@@ -2039,6 +2417,12 @@ definitions:
         type: string
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       vcard:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_utils.VCardStruct'
     type: object
@@ -2153,6 +2537,12 @@ definitions:
         type: string
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       text:
         example: 'Confira nossa loja: https://example.com'
         type: string
@@ -2211,6 +2601,12 @@ definitions:
         allOf:
         - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
         description: Quoted (reply-to) context.
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       sections:
         description: Sections with rows. At least one section with one row is required.
         items:
@@ -2219,6 +2615,25 @@ definitions:
       title:
         description: Header title (required).
         example: Nossos planos
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.LocationRequestStruct:
+    properties:
+      body:
+        example: Where should we deliver?
+        type: string
+      id:
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      quoted:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
         type: string
     type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.LocationStruct:
@@ -2258,6 +2673,12 @@ definitions:
         type: string
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
     type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.MediaStruct:
     properties:
@@ -2300,6 +2721,12 @@ definitions:
         type: string
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       type:
         example: image
         type: string
@@ -2312,6 +2739,13 @@ definitions:
     type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.MessageSendStruct:
     properties:
+      channel:
+        description: 'Channel is additive: "baileys" or "cloud".'
+        type: string
+      cloud:
+        allOf:
+        - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CloudSendInfo'
+        description: Cloud carries the Graph message id and BSUID/phone actually used.
       info:
         $ref: '#/definitions/types.MessageInfo'
       message:
@@ -2359,6 +2793,46 @@ definitions:
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
     type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListSection:
+    properties:
+      productRetailerIds:
+        example:
+        - SKU-1
+        - SKU-2
+        items:
+          type: string
+        type: array
+      title:
+        example: Featured
+        type: string
+    type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListStruct:
+    properties:
+      body:
+        type: string
+      catalogId:
+        example: "9876543210"
+        type: string
+      footer:
+        type: string
+      header:
+        type: string
+      id:
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      quoted:
+        $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        type: string
+      recipientType:
+        type: string
+      sections:
+        items:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListSection'
+        type: array
+    type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductStruct:
     properties:
       body:
@@ -2367,6 +2841,11 @@ definitions:
       businessOwnerJid:
         description: Catalog owner JID. When empty, the instance's own JID is used.
         example: 5511999999999@s.whatsapp.net
+        type: string
+      catalogId:
+        description: CatalogId is the Meta catalog that owns the product. Required
+          by Cloud.
+        example: "9876543210"
         type: string
       currency:
         example: BRL
@@ -2415,8 +2894,19 @@ definitions:
           catalog -- get it from the official app / Commerce Manager.
         example: "1234567890123456"
         type: string
+      productRetailerId:
+        description: ProductRetailerId is the retailer/SKU id used by Cloud product
+          messages.
+        example: SKU-001
+        type: string
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       retailerId:
         example: SKU-001
         type: string
@@ -2509,6 +2999,37 @@ definitions:
         example: https://example.com/figurinha.webp
         type: string
     type: object
+  github_com_felipeestevanatto_wamux_pkg_sendMessage_service.TemplateStruct:
+    properties:
+      components: {}
+      id:
+        type: string
+      language:
+        example: en_US
+        type: string
+      marketingMessages:
+        description: |-
+          Cloud only: send a marketing template through Meta's Marketing Messages
+          API, which optimises delivery. productPolicy is CLOUD_API_FALLBACK
+          (default) or STRICT.
+        example: false
+        type: boolean
+      name:
+        example: order_update
+        type: string
+      number:
+        example: "5511999999999"
+        type: string
+      productPolicy:
+        example: CLOUD_API_FALLBACK
+        type: string
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
+    type: object
   github_com_felipeestevanatto_wamux_pkg_sendMessage_service.TextStruct:
     properties:
       delay:
@@ -2537,6 +3058,12 @@ definitions:
         type: string
       quoted:
         $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.QuotedStruct'
+      recipient:
+        example: US.13491208655302741918
+        type: string
+      recipientType:
+        example: individual
+        type: string
       text:
         example: Ola, tudo bem?
         type: string
@@ -2960,13 +3487,6 @@ definitions:
     type: string
     x-enum-comments:
       EditAttributeAdminEdit: only used in newsletters
-    x-enum-descriptions:
-    - ""
-    - ""
-    - ""
-    - only used in newsletters
-    - ""
-    - ""
     x-enum-varnames:
     - EditAttributeEmpty
     - EditAttributeMessageEdit
@@ -2977,13 +3497,10 @@ definitions:
   types.JID:
     properties:
       device:
-        format: int32
         type: integer
       integrator:
-        format: int32
         type: integer
       rawAgent:
-        format: int32
         type: integer
       server:
         type: string
@@ -3221,7 +3738,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - AISubscriptionRequestType_UNSPECIFIED
@@ -3254,7 +3770,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - AIThreadInfo_AIThreadClientInfo_UNKNOWN
@@ -3285,7 +3800,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotAgeCollectionMetadata_O18_BINARY
@@ -3403,7 +3917,6 @@ definitions:
     - 87
     - 88
     - 89
-    format: int32
     type: integer
     x-enum-varnames:
     - BotCapabilityMetadata_UNKNOWN
@@ -3514,7 +4027,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotDocumentMessageMetadata_TEXT_EXTRACTION
@@ -3553,7 +4065,6 @@ definitions:
     - 12
     - 13
     - 14
-    format: int32
     type: integer
     x-enum-varnames:
     - BotFeedbackMessage_BOT_FEEDBACK_POSITIVE
@@ -3575,7 +4086,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotFeedbackMessage_NONE
@@ -3690,7 +4200,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - BotImagineMetadata_UNKNOWN
@@ -3713,7 +4222,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotInfrastructureDiagnostics_AAPI
@@ -3735,7 +4243,6 @@ definitions:
   waAICommon.BotLinkedAccount_BotLinkedAccountType:
     enum:
     - 0
-    format: int32
     type: integer
     x-enum-varnames:
     - BotLinkedAccount_BOT_LINKED_ACCOUNT_TYPE_1P
@@ -3774,7 +4281,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - BotMediaMetadata_CENTER
@@ -3818,7 +4324,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotMessageOrigin_BOT_MESSAGE_ORIGIN_TYPE_AI_INITIATED
@@ -3988,7 +4493,6 @@ definitions:
     - 58
     - 59
     - 60
-    format: int32
     type: integer
     x-enum-varnames:
     - BotMetricsEntryPoint_UNDEFINED_ENTRY_POINT
@@ -4059,7 +4563,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - BotMetricsThreadEntryPoint_AI_TAB_THREAD
@@ -4082,7 +4585,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotModeSelectionMetadata_DEFAULT_MODE
@@ -4101,7 +4603,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - BotModelMetadata_UNKNOWN_TYPE
@@ -4112,7 +4613,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - BotModelMetadata_UNKNOWN_STATUS
@@ -4150,7 +4650,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - BotPluginMetadata_UNKNOWN_PLUGIN
@@ -4162,7 +4661,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - BotPluginMetadata_UNKNOWN
@@ -4227,7 +4725,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - BotProgressIndicatorMetadata_BotPlanningStepMetadata_BotPlanningSearchSourcesMetadata_UNKNOWN
@@ -4251,7 +4748,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - BotProgressIndicatorMetadata_BotPlanningStepMetadata_UNKNOWN_PROVIDER
@@ -4264,7 +4760,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - BotProgressIndicatorMetadata_BotPlanningStepMetadata_UNKNOWN
@@ -4283,7 +4778,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - BotPromotionMessageMetadata_UNKNOWN_TYPE
@@ -4328,7 +4822,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - BotQuotaMetadata_BotFeatureQuotaMetadata_UNKNOWN_FEATURE
@@ -4352,7 +4845,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - BotReminderMetadata_NOTIFY
@@ -4366,7 +4858,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - BotReminderMetadata_ONCE
@@ -4421,7 +4912,6 @@ definitions:
     - 5
     - 6
     - 7
-    format: int32
     type: integer
     x-enum-varnames:
     - BotSessionSource_NONE
@@ -4444,7 +4934,6 @@ definitions:
       certificateChain:
         items:
           items:
-            format: int32
             type: integer
           type: array
         type: array
@@ -4469,7 +4958,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - BotSignatureVerificationUseCaseProof_UNSPECIFIED
@@ -4518,7 +5006,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - BotSourcesMetadata_BotSourceItem_UNKNOWN
@@ -4667,7 +5154,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - SessionTransparencyType_UNKNOWN_TYPE
@@ -4696,7 +5182,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - AIRichResponseCodeMetadata_AI_RICH_RESPONSE_CODE_HIGHLIGHT_DEFAULT
@@ -4723,7 +5208,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - AIRichResponseContentItemsMetadata_DEFAULT
@@ -4744,7 +5228,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - AIRichResponseDynamicMetadata_AI_RICH_RESPONSE_DYNAMIC_METADATA_TYPE_UNKNOWN
@@ -4784,7 +5267,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - AIRichResponseInlineImageMetadata_AI_RICH_RESPONSE_IMAGE_LAYOUT_LEADING_ALIGNED
@@ -4854,7 +5336,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - AIRichResponseMessageType_AI_RICH_RESPONSE_TYPE_UNKNOWN
@@ -4894,7 +5375,6 @@ definitions:
     - 7
     - 8
     - 9
-    format: int32
     type: integer
     x-enum-varnames:
     - AIRichResponseSubMessageType_AI_RICH_RESPONSE_UNKNOWN
@@ -4929,7 +5409,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ADVEncryptionType_E2EE
@@ -4944,7 +5423,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - NonE2EEAttestation_E2EE
@@ -4978,7 +5456,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - LimitSharing_UNKNOWN
@@ -5211,7 +5688,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - BCallMessage_UNKNOWN
@@ -5273,7 +5749,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ButtonsMessage_Button_UNKNOWN
@@ -5288,7 +5763,6 @@ definitions:
     - 4
     - 5
     - 6
-    format: int32
     type: integer
     x-enum-varnames:
     - ButtonsMessage_UNKNOWN
@@ -5313,7 +5787,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ButtonsResponseMessage_UNKNOWN
@@ -5376,7 +5849,6 @@ definitions:
     - 5
     - 6
     - 7
-    format: int32
     type: integer
     x-enum-varnames:
     - CallLogMessage_CONNECTED
@@ -5399,7 +5871,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - CallLogMessage_REGULAR
@@ -5449,7 +5920,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - CloudAPIThreadControlNotification_UNKNOWN
@@ -5496,7 +5966,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ConditionalRevealMessage_UNKNOWN
@@ -5702,7 +6171,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_AdReplyInfo_NONE
@@ -5735,7 +6203,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_BusinessInteractionPills_ENTRY_POINT_UNKNOWN
@@ -5766,7 +6233,6 @@ definitions:
     - 10
     - 11
     - 12
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_BusinessInteractionPills_UNKNOWN
@@ -5803,7 +6269,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_CROSS_APP_SOURCE_UNKNOWN
@@ -5926,7 +6391,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_ExternalAdReplyInfo_CTWA
@@ -5936,7 +6400,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_ExternalAdReplyInfo_NONE
@@ -5963,7 +6426,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_UNKNOWN
@@ -5992,7 +6454,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_ForwardedNewsletterMessageInfo_UPDATE
@@ -6020,7 +6481,6 @@ definitions:
     - 12
     - 13
     - 14
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_NOT_PAIRED_MEDIA
@@ -6056,7 +6516,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_EXPLICIT
@@ -6068,7 +6527,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_NONE
@@ -6093,7 +6551,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_StatusAudienceMetadata_UNKNOWN
@@ -6108,7 +6565,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - ContextInfo_IMAGE
@@ -6182,7 +6638,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - DisappearingMode_CHANGED_IN_CHAT
@@ -6197,7 +6652,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - DisappearingMode_UNKNOWN
@@ -6388,7 +6842,6 @@ definitions:
     - 4
     - 5
     - 6
-    format: int32
     type: integer
     x-enum-varnames:
     - EventInviteMessage_UNKNOWN
@@ -6514,7 +6967,6 @@ definitions:
     - 8
     - 9
     - 10
-    format: int32
     type: integer
     x-enum-varnames:
     - ExtendedTextMessage_SYSTEM
@@ -6531,7 +6983,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - ExtendedTextMessage_DEFAULT
@@ -6546,7 +6997,6 @@ definitions:
     - 5
     - 6
     - 7
-    format: int32
     type: integer
     x-enum-varnames:
     - ExtendedTextMessage_NONE
@@ -6605,7 +7055,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - GroupInviteMessage_DEFAULT
@@ -6741,7 +7190,6 @@ definitions:
     - 7
     - 8
     - 9
-    format: int32
     type: integer
     x-enum-varnames:
     - HistorySyncType_INITIAL_BOOTSTRAP
@@ -6856,7 +7304,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - ImageMessage_USER_IMAGE
@@ -6875,7 +7322,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - InsightDeliveryState_SENT
@@ -6903,7 +7349,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - InteractiveAnnotation_RASTERIZED_LINK_PREVIEW
@@ -6984,7 +7429,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - InteractiveResponseMessage_Body_DEFAULT
@@ -7024,7 +7468,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - InvoiceMessage_IMAGE
@@ -7043,7 +7486,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - KeepType_UNKNOWN_KEEP_TYPE
@@ -7087,7 +7529,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - LinkPreviewMetadata_NONE
@@ -7122,7 +7563,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ListMessage_UNKNOWN
@@ -7197,7 +7637,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ListResponseMessage_UNKNOWN
@@ -7311,7 +7750,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - MediaKeyDomain_MEDIA_KEY_DOMAIN_UNKNOWN
@@ -7627,7 +8065,6 @@ definitions:
     - 22
     - 23
     - 24
-    format: int32
     type: integer
     x-enum-varnames:
     - MessageAssociation_UNKNOWN
@@ -7718,7 +8155,6 @@ definitions:
     enum:
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - MessageContextInfo_STATIC
@@ -7903,7 +8339,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - OrderMessage_INQUIRY
@@ -7912,7 +8347,6 @@ definitions:
   waE2E.OrderMessage_OrderSurface:
     enum:
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - OrderMessage_CATALOG
@@ -7962,7 +8396,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentBackground_UNKNOWN
@@ -7990,7 +8423,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentDetailsMessage_UNKNOWN
@@ -7999,7 +8431,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentDetailsMessage_STATUS_UNKNOWN
@@ -8030,7 +8461,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentInviteMessage_DEFAULT
@@ -8042,7 +8472,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentInviteMessage_UNKNOWN
@@ -8073,7 +8502,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentLinkMetadata_PaymentLinkHeader_LINK_PREVIEW
@@ -8111,7 +8539,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentReminderMessage_REMINDER_FREQUENCY_UNKNOWN
@@ -8127,7 +8554,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - PaymentReminderMessage_REMINDER_STATUS_UNKNOWN
@@ -8212,7 +8638,6 @@ definitions:
     enum:
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - PeerDataOperationRequestMessage_GalaxyFlowAction_NOTIFY_LAUNCH
@@ -8251,7 +8676,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PeerDataOperationRequestMessage_HistorySyncOnDemandRequest_MODE_UNSPECIFIED
@@ -8418,7 +8842,6 @@ definitions:
     - 5
     - 6
     - 7
-    format: int32
     type: integer
     x-enum-varnames:
     - PeerDataOperationRequestResponseMessage_PeerDataOperationResult_REQUEST_SUCCESS
@@ -8450,7 +8873,6 @@ definitions:
     - 4
     - 5
     - 6
-    format: int32
     type: integer
     x-enum-varnames:
     - PeerDataOperationRequestResponseMessage_PeerDataOperationResult_GENERATION_ERROR
@@ -8553,7 +8975,6 @@ definitions:
     - 13
     - 14
     - 15
-    format: int32
     type: integer
     x-enum-varnames:
     - PeerDataOperationRequestType_UPLOAD_STICKER
@@ -8586,7 +9007,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - PinInChatMessage_UNKNOWN_TYPE
@@ -8600,7 +9020,6 @@ definitions:
   waE2E.PlaceholderMessage_PlaceholderType:
     enum:
     - 0
-    format: int32
     type: integer
     x-enum-varnames:
     - PlaceholderMessage_MASK_LINKED_DEVICES
@@ -8629,7 +9048,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - PollContentType_UNKNOWN_POLL_CONTENT_TYPE
@@ -8706,7 +9124,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - PollType_POLL
@@ -8760,7 +9177,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - ProcessedVideo_UNDEFINED
@@ -8939,7 +9355,6 @@ definitions:
     - 42
     - 43
     - 44
-    format: int32
     type: integer
     x-enum-varnames:
     - ProtocolMessage_REVOKE
@@ -9016,7 +9431,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - RequestLocationUpdateMessage_UNKNOWN
@@ -9056,7 +9470,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - RequestWelcomeMessageMetadata_EMPTY
@@ -9065,7 +9478,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - RequestWelcomeMessageMetadata_CHAT_OPEN
@@ -9089,7 +9501,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ScheduledCallCreationMessage_UNKNOWN
@@ -9106,7 +9517,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - ScheduledCallEditMessage_UNKNOWN
@@ -9136,7 +9546,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - SecretEncryptedMessage_UNKNOWN
@@ -9181,7 +9590,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - SharedDeviceContactHashKey_UNKNOWN
@@ -9231,7 +9639,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - SplitPaymentParticipant_PENDING
@@ -9254,7 +9661,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - StatusLinkPreviewMetadata_AUTO
@@ -9277,7 +9683,6 @@ definitions:
     - 2
     - 3
     - 4
-    format: int32
     type: integer
     x-enum-varnames:
     - StatusNotificationMessage_UNKNOWN
@@ -9308,7 +9713,6 @@ definitions:
   waE2E.StatusQuotedMessage_StatusQuotedMessageType:
     enum:
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - StatusQuotedMessage_QUESTION_ANSWER
@@ -9325,7 +9729,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - StatusStickerInteractionMessage_UNKNOWN
@@ -9472,7 +9875,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - StickerPackMessage_FIRST_PARTY
@@ -9542,7 +9944,6 @@ definitions:
     - 0
     - 1
     - 2
-    format: int32
     type: integer
     x-enum-varnames:
     - ThreadID_UNKNOWN
@@ -9675,7 +10076,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - VideoMessage_NONE
@@ -9686,7 +10086,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - VideoMessage_USER_VIDEO
@@ -9708,7 +10107,6 @@ definitions:
     - 3
     - 4
     - 5
-    format: int32
     type: integer
     x-enum-varnames:
     - VpcRequestMessage_UNKNOWN
@@ -9721,7 +10119,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - WebLinkRenderConfig_WEBVIEW
@@ -9732,7 +10129,6 @@ definitions:
     - 1
     - 2
     - 3
-    format: int32
     type: integer
     x-enum-varnames:
     - MediaRetryNotification_GENERAL_ERROR
@@ -9777,7 +10173,6 @@ definitions:
     enum:
     - 0
     - 1
-    format: int32
     type: integer
     x-enum-varnames:
     - SyncdMutation_SET
@@ -9811,7 +10206,6 @@ definitions:
     - 8
     - 9
     - 10
-    format: int32
     type: integer
     x-enum-varnames:
     - StatusAttribution_UNKNOWN
@@ -10579,6 +10973,2047 @@ paths:
       summary: Unpin a chat
       tags:
       - Chat
+  /cloud/account-events:
+    get:
+      description: Account, template, quality and coexistence webhooks as received.
+      parameters:
+      - description: field
+        in: query
+        name: field
+        type: string
+      - description: limit
+        in: query
+        name: limit
+        type: string
+      - description: offset
+        in: query
+        name: offset
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List account events
+      tags:
+      - Cloud API
+  /cloud/account-events/{id}:
+    get:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get an account event
+      tags:
+      - Cloud API
+  /cloud/admin/instances/{instanceId}/diagnostics:
+    get:
+      description: Global key. Same checks as /cloud/diagnostics.
+      parameters:
+      - description: instanceId
+        in: path
+        name: instanceId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Cloud diagnostics for any instance
+      tags:
+      - Cloud API
+  /cloud/apps:
+    get:
+      description: Global key. Secrets are never returned.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List Meta apps
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Global key. Stores the app secret and verify token encrypted.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudApp'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Save a Meta app
+      tags:
+      - Cloud API
+  /cloud/apps/{appId}:
+    delete:
+      description: Global key.
+      parameters:
+      - description: appId
+        in: path
+        name: appId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Delete a Meta app
+      tags:
+      - Cloud API
+    put:
+      consumes:
+      - application/json
+      description: Global key. Stores the app secret and verify token encrypted.
+      parameters:
+      - description: appId
+        in: path
+        name: appId
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudApp'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Save a Meta app
+      tags:
+      - Cloud API
+  /cloud/business/analytics:
+    get:
+      description: Cached for two minutes.
+      parameters:
+      - description: start
+        in: query
+        name: start
+        type: string
+      - description: end
+        in: query
+        name: end
+        type: string
+      - description: granularity
+        in: query
+        name: granularity
+        type: string
+      - description: phoneNumbers
+        in: query
+        name: phoneNumbers
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get messaging analytics
+      tags:
+      - Cloud API
+  /cloud/business/catalogs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List catalogs
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCatalog'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a catalog
+      tags:
+      - Cloud API
+  /cloud/business/catalogs/{id}/products:
+    get:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List a catalog's products
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Fields are passed to Meta's product API.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a product
+      tags:
+      - Cloud API
+  /cloud/business/phone-numbers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List the WABA's phone numbers
+      tags:
+      - Cloud API
+  /cloud/business/phone-numbers/{id}:
+    get:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get a business phone number
+      tags:
+      - Cloud API
+  /cloud/business/phone-numbers/{id}/deregister:
+    post:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Deregister a business phone number
+      tags:
+      - Cloud API
+  /cloud/business/phone-numbers/{id}/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Register a business phone number
+      tags:
+      - Cloud API
+  /cloud/business/phone-numbers/{id}/request-code:
+    post:
+      consumes:
+      - application/json
+      description: Meta sends a code by SMS or voice.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudRequestCode'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Request a verification code
+      tags:
+      - Cloud API
+  /cloud/business/phone-numbers/{id}/verify-code:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudVerifyCode'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Verify a verification code
+      tags:
+      - Cloud API
+  /cloud/business/waba:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get the WABA
+      tags:
+      - Cloud API
+  /cloud/business/wabas:
+    get:
+      parameters:
+      - description: scope
+        in: query
+        name: scope
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List WABAs
+      tags:
+      - Cloud API
+  /cloud/calling/calls:
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Start a call
+      tags:
+      - Cloud API Calling
+  /cloud/calling/calls/{id}:
+    get:
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Get a call
+      tags:
+      - Cloud API Calling
+  /cloud/calling/calls/{id}/actions:
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudAction'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Accept, reject or terminate a call
+      tags:
+      - Cloud API Calling
+  /cloud/calling/calls/{id}/media:
+    post:
+      description: 'Always 501 not_implemented_on_channel: WaMux does not terminate
+        call media. CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "501":
+          description: not_implemented_on_channel
+          schema:
+            type: object
+      summary: Call media (not implemented)
+      tags:
+      - Cloud API Calling
+  /cloud/calling/events:
+    get:
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      parameters:
+      - description: callId
+        in: query
+        name: callId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List call events
+      tags:
+      - Cloud API Calling
+  /cloud/calling/permissions:
+    get:
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Get call permissions
+      tags:
+      - Cloud API Calling
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Update call permissions
+      tags:
+      - Cloud API Calling
+  /cloud/calling/settings:
+    get:
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Get calling settings
+      tags:
+      - Cloud API Calling
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_CALLING=true. Call control only; call media needs your own
+        TURN/SFU.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Update calling settings
+      tags:
+      - Cloud API Calling
+  /cloud/coexistence/sync:
+    post:
+      consumes:
+      - application/json
+      description: Asks Meta for the WhatsApp Business app's contacts and/or history.
+        Once per onboarding, within 24 hours of it.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCoexistenceSync'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Request coexistence sync
+      tags:
+      - Cloud API
+  /cloud/contacts/{contactId}:
+    get:
+      description: A contact with its identity history (phone number, BSUIDs).
+      parameters:
+      - description: contactId
+        in: path
+        name: contactId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get a Cloud contact
+      tags:
+      - Cloud API
+  /cloud/contacts/{contactId}/reconcile:
+    post:
+      consumes:
+      - application/json
+      description: Operator repair of a phone number / BSUID transition.
+      parameters:
+      - description: contactId
+        in: path
+        name: contactId
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudReconcile'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Reconcile a contact identity
+      tags:
+      - Cloud API
+  /cloud/credentials:
+    get:
+      description: Non-secret credential status of the instance; the token is never
+        returned.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get Cloud credentials
+      tags:
+      - Cloud API
+    put:
+      consumes:
+      - application/json
+      description: 'Write-only: stores the WABA, phone number id and access token
+        (encrypted).'
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Set Cloud credentials
+      tags:
+      - Cloud API
+  /cloud/deregister:
+    post:
+      description: Removes the number from Cloud API.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Deregister the phone number
+      tags:
+      - Cloud API
+  /cloud/diagnostics:
+    get:
+      description: Checks token, registration, webhook subscription and recent webhooks.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Cloud diagnostics
+      tags:
+      - Cloud API
+  /cloud/embedded/assets:
+    get:
+      description: WABAs and phone numbers found for a finished signup.
+      parameters:
+      - description: state
+        in: query
+        name: state
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List Embedded Signup assets
+      tags:
+      - Cloud API
+  /cloud/embedded/callback:
+    get:
+      description: 'Public: Meta redirects the browser here with the code and the
+        one-time state.'
+      parameters:
+      - description: code
+        in: query
+        name: code
+        type: string
+      - description: state
+        in: query
+        name: state
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Embedded Signup callback
+      tags:
+      - Cloud API
+  /cloud/embedded/select:
+    post:
+      consumes:
+      - application/json
+      description: Stores the chosen WABA and number as the instance's credentials.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudEmbeddedSelect'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Select an Embedded Signup asset
+      tags:
+      - Cloud API
+  /cloud/embedded/start:
+    post:
+      consumes:
+      - application/json
+      description: Returns the Meta signup URL. coexistence onboards a number already
+        used with the WhatsApp Business app.
+      parameters:
+      - description: coexistence
+        in: query
+        name: coexistence
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.EmbeddedOptions'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Start Embedded Signup
+      tags:
+      - Cloud API
+  /cloud/flows:
+    get:
+      description: CLOUD_FLOWS=true.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List Flows
+      tags:
+      - Cloud API Flows
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Create a Flow
+      tags:
+      - Cloud API Flows
+  /cloud/flows/{id}:
+    delete:
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Delete a Flow
+      tags:
+      - Cloud API Flows
+    get:
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Get a Flow
+      tags:
+      - Cloud API Flows
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Update a Flow
+      tags:
+      - Cloud API Flows
+  /cloud/flows/{id}/assets:
+    get:
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Get a Flow's assets
+      tags:
+      - Cloud API Flows
+  /cloud/flows/{id}/deprecate:
+    post:
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Deprecate a Flow
+      tags:
+      - Cloud API Flows
+  /cloud/flows/{id}/publish:
+    post:
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Publish a Flow
+      tags:
+      - Cloud API Flows
+  /cloud/flows/{id}/send:
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudFlowSend'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Send a Flow message
+      tags:
+      - Cloud API Flows
+  /cloud/flows/events:
+    get:
+      description: CLOUD_FLOWS=true.
+      parameters:
+      - description: flowId
+        in: query
+        name: flowId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List Flow events
+      tags:
+      - Cloud API Flows
+  /cloud/groups:
+    get:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List groups
+      tags:
+      - Cloud API Groups
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudGroupCreate'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Create a group
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}:
+    delete:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Delete a group
+      tags:
+      - Cloud API Groups
+    get:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Get a group
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}/invite-link:
+    post:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Create an invite link
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}/join-requests:
+    get:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List join requests
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}/join-requests/{requestId}:
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: requestId
+        in: path
+        name: requestId
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudAction'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Approve or reject a join request
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}/messages:
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Send a message to a group
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}/participants:
+    delete:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: participant
+        in: query
+        name: participant
+        type: string
+      - description: participants
+        in: query
+        name: participants
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Remove participants
+      tags:
+      - Cloud API Groups
+    get:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List participants
+      tags:
+      - Cloud API Groups
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudParticipants'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Add participants
+      tags:
+      - Cloud API Groups
+  /cloud/groups/{id}/settings:
+    post:
+      consumes:
+      - application/json
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Update group settings
+      tags:
+      - Cloud API Groups
+  /cloud/groups/events:
+    get:
+      description: CLOUD_GROUPS=true. Official Business Accounts only.
+      parameters:
+      - description: groupId
+        in: query
+        name: groupId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: List group events
+      tags:
+      - Cloud API Groups
+  /cloud/identity-events:
+    get:
+      description: BSUID and phone number changes Meta reported.
+      parameters:
+      - description: limit
+        in: query
+        name: limit
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List identity events
+      tags:
+      - Cloud API
+  /cloud/marketing-messages/status:
+    get:
+      description: The WABA's onboarding status (ELIGIBLE, ONBOARDED...).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Marketing Messages API status
+      tags:
+      - Cloud API
+  /cloud/profile:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get the business profile
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Only the fields sent change. about ≤139, address ≤256, description
+        ≤512, email ≤128, at most 2 websites.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.BusinessProfile'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Update the business profile
+      tags:
+      - Cloud API
+  /cloud/profile/picture:
+    post:
+      consumes:
+      - application/json
+      description: Fetches a JPEG or PNG from a URL and uploads it through Meta's
+        resumable upload.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudImage'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Set the profile picture
+      tags:
+      - Cloud API
+  /cloud/read:
+    post:
+      consumes:
+      - application/json
+      description: Marks a received message as read, optionally showing a typing indicator.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudMarkRead'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Mark a message as read
+      tags:
+      - Cloud API
+  /cloud/register:
+    post:
+      consumes:
+      - application/json
+      description: Registers the number for Cloud API with its two-step PIN.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Register the phone number
+      tags:
+      - Cloud API
+  /cloud/templates:
+    get:
+      description: Templates cached from Meta (synced by /cloud/templates/sync and
+        template webhooks).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List templates
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Submits a template for Meta's review. Components are passed through.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a template
+      tags:
+      - Cloud API
+  /cloud/templates/{name}/{language}:
+    delete:
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Delete a template
+      tags:
+      - Cloud API
+    get:
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get a template
+      tags:
+      - Cloud API
+    put:
+      consumes:
+      - application/json
+      description: Edits an existing template; Meta reviews it again.
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Update a template
+      tags:
+      - Cloud API
+  /cloud/templates/sync:
+    post:
+      description: Pulls every template of the WABA from Meta.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Sync templates
+      tags:
+      - Cloud API
+  /cloud/verify:
+    post:
+      description: Checks the token and phone number against Meta and subscribes the
+        app to the WABA.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Verify Cloud credentials
+      tags:
+      - Cloud API
   /community/add:
     post:
       consumes:
@@ -11265,6 +13700,959 @@ paths:
       summary: Get all instances
       tags:
       - Instance
+  /instance/cloud/account-events:
+    get:
+      description: Account, template, quality and coexistence webhooks as received.
+      parameters:
+      - description: field
+        in: query
+        name: field
+        type: string
+      - description: limit
+        in: query
+        name: limit
+        type: string
+      - description: offset
+        in: query
+        name: offset
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List account events
+      tags:
+      - Cloud API
+  /instance/cloud/account-events/{id}:
+    get:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get an account event
+      tags:
+      - Cloud API
+  /instance/cloud/business/analytics:
+    get:
+      description: Cached for two minutes.
+      parameters:
+      - description: start
+        in: query
+        name: start
+        type: string
+      - description: end
+        in: query
+        name: end
+        type: string
+      - description: granularity
+        in: query
+        name: granularity
+        type: string
+      - description: phoneNumbers
+        in: query
+        name: phoneNumbers
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get messaging analytics
+      tags:
+      - Cloud API
+  /instance/cloud/business/catalogs:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List catalogs
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudCatalog'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a catalog
+      tags:
+      - Cloud API
+  /instance/cloud/business/catalogs/{id}/products:
+    get:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List a catalog's products
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Fields are passed to Meta's product API.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a product
+      tags:
+      - Cloud API
+  /instance/cloud/business/phone-numbers:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List the WABA's phone numbers
+      tags:
+      - Cloud API
+  /instance/cloud/business/phone-numbers/{id}:
+    get:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get a business phone number
+      tags:
+      - Cloud API
+  /instance/cloud/business/phone-numbers/{id}/deregister:
+    post:
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Deregister a business phone number
+      tags:
+      - Cloud API
+  /instance/cloud/business/phone-numbers/{id}/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Register a business phone number
+      tags:
+      - Cloud API
+  /instance/cloud/business/phone-numbers/{id}/request-code:
+    post:
+      consumes:
+      - application/json
+      description: Meta sends a code by SMS or voice.
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudRequestCode'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Request a verification code
+      tags:
+      - Cloud API
+  /instance/cloud/business/phone-numbers/{id}/verify-code:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudVerifyCode'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Verify a verification code
+      tags:
+      - Cloud API
+  /instance/cloud/business/waba:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get the WABA
+      tags:
+      - Cloud API
+  /instance/cloud/business/wabas:
+    get:
+      parameters:
+      - description: scope
+        in: query
+        name: scope
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List WABAs
+      tags:
+      - Cloud API
+  /instance/cloud/contacts/{contactId}:
+    get:
+      description: A contact with its identity history (phone number, BSUIDs).
+      parameters:
+      - description: contactId
+        in: path
+        name: contactId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get a Cloud contact
+      tags:
+      - Cloud API
+  /instance/cloud/contacts/{contactId}/reconcile:
+    post:
+      consumes:
+      - application/json
+      description: Operator repair of a phone number / BSUID transition.
+      parameters:
+      - description: contactId
+        in: path
+        name: contactId
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudReconcile'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Reconcile a contact identity
+      tags:
+      - Cloud API
+  /instance/cloud/credentials:
+    get:
+      description: Non-secret credential status of the instance; the token is never
+        returned.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get Cloud credentials
+      tags:
+      - Cloud API
+    put:
+      consumes:
+      - application/json
+      description: 'Write-only: stores the WABA, phone number id and access token
+        (encrypted).'
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.CredentialsInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Set Cloud credentials
+      tags:
+      - Cloud API
+  /instance/cloud/deregister:
+    post:
+      description: Removes the number from Cloud API.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Deregister the phone number
+      tags:
+      - Cloud API
+  /instance/cloud/diagnostics:
+    get:
+      description: Checks token, registration, webhook subscription and recent webhooks.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Cloud diagnostics
+      tags:
+      - Cloud API
+  /instance/cloud/embedded/assets:
+    get:
+      description: WABAs and phone numbers found for a finished signup.
+      parameters:
+      - description: state
+        in: query
+        name: state
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List Embedded Signup assets
+      tags:
+      - Cloud API
+  /instance/cloud/embedded/select:
+    post:
+      consumes:
+      - application/json
+      description: Stores the chosen WABA and number as the instance's credentials.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudEmbeddedSelect'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Select an Embedded Signup asset
+      tags:
+      - Cloud API
+  /instance/cloud/embedded/start:
+    post:
+      consumes:
+      - application/json
+      description: Returns the Meta signup URL. coexistence onboards a number already
+        used with the WhatsApp Business app.
+      parameters:
+      - description: coexistence
+        in: query
+        name: coexistence
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.EmbeddedOptions'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Start Embedded Signup
+      tags:
+      - Cloud API
+  /instance/cloud/identity-events:
+    get:
+      description: BSUID and phone number changes Meta reported.
+      parameters:
+      - description: limit
+        in: query
+        name: limit
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List identity events
+      tags:
+      - Cloud API
+  /instance/cloud/read:
+    post:
+      consumes:
+      - application/json
+      description: Marks a received message as read, optionally showing a typing indicator.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudMarkRead'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Mark a message as read
+      tags:
+      - Cloud API
+  /instance/cloud/register:
+    post:
+      consumes:
+      - application/json
+      description: Registers the number for Cloud API with its two-step PIN.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudPin'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Register the phone number
+      tags:
+      - Cloud API
+  /instance/cloud/templates:
+    get:
+      description: Templates cached from Meta (synced by /cloud/templates/sync and
+        template webhooks).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List templates
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Submits a template for Meta's review. Components are passed through.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a template
+      tags:
+      - Cloud API
+  /instance/cloud/templates/{name}/{language}:
+    delete:
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Delete a template
+      tags:
+      - Cloud API
+    get:
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Get a template
+      tags:
+      - Cloud API
+    put:
+      consumes:
+      - application/json
+      description: Edits an existing template; Meta reviews it again.
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Update a template
+      tags:
+      - Cloud API
+  /instance/cloud/templates/sync:
+    post:
+      description: Pulls every template of the WABA from Meta.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Sync templates
+      tags:
+      - Cloud API
+  /instance/cloud/verify:
+    post:
+      description: Checks the token and phone number against Meta and subscribes the
+        app to the WABA.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Verify Cloud credentials
+      tags:
+      - Cloud API
   /instance/connect:
     post:
       consumes:
@@ -12517,6 +15905,24 @@ paths:
       summary: Subscribe to a contact's presence
       tags:
       - Message
+  /metrics:
+    get:
+      description: 'Prometheus text format. Auth follows METRICS_AUTH: admin (global
+        key, default), loopback or none. No message content, only counts.'
+      produces:
+      - text/plain
+      responses:
+        "200":
+          description: metrics in the Prometheus text format
+          schema:
+            type: string
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            type: object
+      summary: Prometheus metrics
+      tags:
+      - Server
   /newsletter/create:
     post:
       consumes:
@@ -12863,6 +16269,42 @@ paths:
       summary: Get poll results
       tags:
       - Polls
+  /send/address:
+    post:
+      consumes:
+      - application/json
+      description: Cloud API only, India only (country IN). The answer arrives in
+        data.nfmReply.
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.AddressMessageStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Ask for a delivery address
+      tags:
+      - Send Message
   /send/album:
     post:
       consumes:
@@ -12947,6 +16389,42 @@ paths:
       summary: Send a button message
       tags:
       - Send Message
+  /send/call-button:
+    post:
+      consumes:
+      - application/json
+      description: 'Cloud API only: a button that starts a WhatsApp call to the business.
+        payload returns as cta_payload on call webhooks.'
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CallButtonStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Send a call button
+      tags:
+      - Send Message
   /send/carousel:
     post:
       consumes:
@@ -12998,6 +16476,41 @@ paths:
       summary: Send a carousel message
       tags:
       - Send Message
+  /send/catalog:
+    post:
+      consumes:
+      - application/json
+      description: 'Cloud API only: opens the business catalog.'
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.CatalogStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Send a catalog message
+      tags:
+      - Send Message
   /send/contact:
     post:
       consumes:
@@ -13031,6 +16544,42 @@ paths:
           schema:
             $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
       summary: Send a contact message
+      tags:
+      - Send Message
+  /send/contact-request:
+    post:
+      consumes:
+      - application/json
+      description: 'Cloud API only: a button that shares the recipient''s contact
+        card.'
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactRequestStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Ask for the recipient's contact
       tags:
       - Send Message
   /send/event:
@@ -13181,6 +16730,41 @@ paths:
           schema:
             $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
       summary: Send a location message
+      tags:
+      - Send Message
+  /send/location-request:
+    post:
+      consumes:
+      - application/json
+      description: Cloud API only. The answer arrives as a location message.
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.LocationRequestStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Ask for the recipient's location
       tags:
       - Send Message
   /send/media:
@@ -13344,6 +16928,77 @@ paths:
       summary: Send a catalog product card
       tags:
       - Send Message
+  /send/product-list:
+    post:
+      consumes:
+      - application/json
+      description: 'Cloud API only: several catalog products in sections.'
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ProductListStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Send a product list
+      tags:
+      - Send Message
+  /send/request-contact-info:
+    post:
+      consumes:
+      - application/json
+      description: 'Cloud API only: a button that shares the recipient''s contact
+        card.'
+      parameters:
+      - description: Message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.ContactRequestStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel, or Cloud window closed
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Ask for the recipient's contact
+      tags:
+      - Send Message
   /send/status/media:
     post:
       consumes:
@@ -13466,6 +17121,43 @@ paths:
       summary: Send a sticker message
       tags:
       - Send Message
+  /send/template:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Send an approved WhatsApp Cloud API template. This route is
+        unsupported on Baileys instances.
+      parameters:
+      - description: Template message data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_sendMessage_service.TemplateStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.MessageSend'
+              type: object
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "422":
+          description: Unsupported on this channel
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Send a template message
+      tags:
+      - Send Message
   /send/text:
     post:
       consumes:
@@ -13532,6 +17224,20 @@ paths:
       summary: Administrative audit log
       tags:
       - Server
+  /server/health:
+    get:
+      description: Public readiness summary in JSON (counts only), cheap enough for
+        an orchestrator to poll.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: status and counts; always 200, read the status field
+          schema:
+            type: object
+      summary: Health check
+      tags:
+      - Server
   /server/ok:
     get:
       description: Returns ok when the server is up (public, no apikey)
@@ -13559,6 +17265,148 @@ paths:
       summary: System and message metrics
       tags:
       - Server
+  /template:
+    get:
+      description: Templates cached from Meta (synced by /cloud/templates/sync and
+        template webhooks).
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: List templates
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Submits a template for Meta's review. Components are passed through.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Create a template
+      tags:
+      - Cloud API
+  /template/{name}/{language}:
+    delete:
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Delete a template
+      tags:
+      - Cloud API
+    put:
+      consumes:
+      - application/json
+      description: Edits an existing template; Meta reviews it again.
+      parameters:
+      - description: name
+        in: path
+        name: name
+        required: true
+        type: string
+      - description: language
+        in: path
+        name: language
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_cloud.TemplateInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Update a template
+      tags:
+      - Cloud API
+  /template/sync:
+    post:
+      description: Pulls every template of the WABA from Meta.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "401":
+          description: Missing or invalid apikey
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Sync templates
+      tags:
+      - Cloud API
   /typebot:
     get:
       produces:
@@ -14002,6 +17850,37 @@ paths:
       summary: Get a user's contacts
       tags:
       - User
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Save/update a contact in the WhatsApp contact list (app state), asking the
+        primary device to also store it in the system addressbook.
+      parameters:
+      - description: Contact data
+        in: body
+        name: message
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_user_service.SaveContactStruct'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.Envelope'
+        "400":
+          description: Error on validation
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Save a contact
+      tags:
+      - User
   /user/info:
     post:
       consumes:
@@ -14306,4 +18185,175 @@ paths:
       summary: Unblock a contact
       tags:
       - User
+  /webhook/cloud:
+    get:
+      description: 'Meta''s GET challenge. Public: Meta calls it when the webhook
+        is configured.'
+      parameters:
+      - description: hub.mode
+        in: query
+        name: hub.mode
+        type: string
+      - description: hub.verify_token
+        in: query
+        name: hub.verify_token
+        type: string
+      - description: hub.challenge
+        in: query
+        name: hub.challenge
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: the hub.challenge
+          schema:
+            type: string
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "403":
+          description: Bad token or signature
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Verify the Meta webhook
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Public, authenticated by X-Hub-Signature-256 with the app secret.
+        Unknown fields are stored and answered with 200.
+      parameters:
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: accepted
+          schema:
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "403":
+          description: Bad token or signature
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Receive Meta webhooks
+      tags:
+      - Cloud API
+  /webhook/cloud/{appId}:
+    get:
+      description: 'Meta''s GET challenge. Public: Meta calls it when the webhook
+        is configured.'
+      parameters:
+      - description: hub.mode
+        in: query
+        name: hub.mode
+        type: string
+      - description: hub.verify_token
+        in: query
+        name: hub.verify_token
+        type: string
+      - description: hub.challenge
+        in: query
+        name: hub.challenge
+        type: string
+      - description: appId
+        in: path
+        name: appId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: the hub.challenge
+          schema:
+            type: string
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "403":
+          description: Bad token or signature
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Verify the Meta webhook
+      tags:
+      - Cloud API
+    post:
+      consumes:
+      - application/json
+      description: Public, authenticated by X-Hub-Signature-256 with the app secret.
+        Unknown fields are stored and answered with 200.
+      parameters:
+      - description: appId
+        in: path
+        name: appId
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: accepted
+          schema:
+            type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+        "403":
+          description: Bad token or signature
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.ErrorResponse'
+      summary: Receive Meta webhooks
+      tags:
+      - Cloud API
+  /webhook/cloud/flows/{instanceId}:
+    post:
+      consumes:
+      - application/json
+      description: Public, called by Meta with an encrypted, signed payload. CLOUD_FLOWS=true.
+      parameters:
+      - description: instanceId
+        in: path
+        name: instanceId
+        required: true
+        type: string
+      - description: Request body
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/github_com_felipeestevanatto_wamux_pkg_docmodels.CloudData'
+        "400":
+          description: Invalid request
+          schema:
+            type: object
+      summary: Flow data exchange callback
+      tags:
+      - Cloud API Flows
 swagger: "2.0"

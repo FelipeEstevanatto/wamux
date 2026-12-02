@@ -818,3 +818,8 @@ func NewUserService(
 		loggerWrapper:    loggerWrapper,
 	}
 }
+
+// FetchProfilePicture downloads a profile picture from a URL through the same
+// guarded client and size limit the WhatsApp Web path uses. The Cloud path
+// (pkg/user/router) reuses it.
+func FetchProfilePicture(url string) ([]byte, error) { return fetchProfilePicture(url) }

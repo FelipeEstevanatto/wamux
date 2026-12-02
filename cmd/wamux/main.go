@@ -6,7 +6,9 @@ import (
 	"database/sql"
 	"flag"
 	"fmt"
+	message_router "github.com/felipeestevanatto/wamux/pkg/message/router"
 	"github.com/felipeestevanatto/wamux/pkg/safemap"
+	user_router "github.com/felipeestevanatto/wamux/pkg/user/router"
 	"log"
 	"net/http"
 	"os"
@@ -429,9 +431,9 @@ func setupRouter(db *gorm.DB, authDB *sql.DB, sqliteDB *sql.DB, config *config.C
 		config,
 		auth_middleware.NewMiddleware(config, instanceService),
 		instance_handler.NewInstanceHandler(instanceService, config),
-		user_handler.NewUserHandler(userService),
+		user_handler.NewUserHandler(user_router.New(userService, cloudService)),
 		send_handler.NewSendHandler(sendMessageService),
-		message_handler.NewMessageHandler(messageService, config.GlobalApiKey),
+		message_handler.NewMessageHandler(message_router.New(messageService, cloudService), config.GlobalApiKey),
 		chat_handler.NewChatHandler(chatService),
 		group_handler.NewGroupHandler(groupService),
 		call_handler.NewCallHandler(callService),

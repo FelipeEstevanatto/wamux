@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"github.com/felipeestevanatto/wamux/pkg/channel"
 	json "github.com/felipeestevanatto/wamux/pkg/jsonx"
 	"github.com/felipeestevanatto/wamux/pkg/killswitch"
 	"github.com/felipeestevanatto/wamux/pkg/safemap"
@@ -779,11 +780,9 @@ func (mycli *MyClient) getGroupInfoCached(jid types.JID) (*types.GroupInfo, erro
 }
 
 // stripMessageThumbnails clears the media thumbnails on an incoming message.
-// The webhook payload deletes them anyway, so clearing them before the event is
-// converted to a map avoids base64-encoding (and then decoding) a potentially
-// large thumbnail only to discard it. Media download uses the media keys, not the
-// thumbnail, so stored media is unaffected. Only the fields the payload already
-// drops are cleared, so the emitted JSON is unchanged.
+// The webhook payload never carries them, so clearing them before it is encoded
+// avoids base64-encoding a potentially large thumbnail. Media download uses the
+// media keys, not the thumbnail, so stored media is unaffected.
 func stripMessageThumbnails(m *waE2E.Message) {
 	if m == nil {
 		return
@@ -1280,6 +1279,10 @@ func (w whatsmeowService) replaceKillSwitch(instanceID string) *killswitch.Switc
 }
 
 func (w whatsmeowService) StartClient(cd *ClientData) {
+	if cd != nil && cd.Instance != nil && channel.Normalize(cd.Instance.Integration) == channel.KindCloud {
+		w.loggerWrapper.GetLogger(cd.Instance.Id).LogWarn("[%s] Not starting a WhatsApp Web client for a Cloud API instance", cd.Instance.Id)
+		return
+	}
 
 	w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("Starting websocket connection to Whatsapp for user '%s'", cd.Instance.Id)
 
@@ -2659,32 +2662,16 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 			return
 		}
 
-		// Drop thumbnails before the map round trip: the payload discards them
-		// later anyway, so serializing them first is wasted work. The history keeps
-		// the preview, so it has to be read before it goes.
+		// The webhook never carries thumbnails, so drop them before the payload is
+		// built. The history keeps the preview, so it has to be read before it goes.
 		preview := message_content.Thumbnail(evt.Message)
 		stripMessageThumbnails(evt.Message)
 
-		if !mycli.normalizeEventData(postMap) {
-			return
-		}
-
-		dataMap, ok := postMap["data"].(map[string]interface{})
-		if !ok {
-			dataMap = make(map[string]interface{})
-		}
-		// whatsmeow replaced IsNewsletterStatus with StanzaTag. The webhook
-		// already published the old field, so a status stanza still reports it.
-		keepNewsletterStatus(dataMap)
+		// Typed, so the payload is encoded once (see message_payload.go).
+		payload := newMessagePayload(evt)
 
 		if validDestJID != nil {
-			destStr := validDestJID.String()
-			dataMap["recipient"] = destStr
-			dataMap["Recipient"] = destStr
-			if !evt.Info.IsGroup {
-				dataMap["chat"] = destStr
-				dataMap["Chat"] = destStr
-			}
+			payload.setDestination(validDestJID.String(), evt.Info.IsGroup)
 		}
 
 		// Explicit action flags for edit/revoke so consumers do not have to
@@ -2692,11 +2679,9 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		// See issue #92.
 		switch parsedMessageType {
 		case "edit":
-			dataMap["IsEdit"] = true
-			dataMap["messageType"] = "edit"
+			payload.IsEdit, payload.MessageType = true, "edit"
 		case "revoke":
-			dataMap["IsRevoke"] = true
-			dataMap["messageType"] = "revoke"
+			payload.IsRevoke, payload.MessageType = true, "revoke"
 		}
 
 		referral := extractReferralFromMessage(evt.Message)
@@ -2722,17 +2707,12 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		}
 
 		if stanzaID != "" && quotedMessage != nil {
-			quotedMap := make(map[string]interface{})
-
-			quotedMap["stanzaID"] = stanzaID
-			quotedMap["quotedMessage"] = quotedMessage
-
-			dataMap["quoted"] = quotedMap
-			dataMap["isQuoted"] = true
+			payload.Quoted = &quotedPayload{StanzaID: stanzaID, QuotedMessage: quotedMessage}
+			payload.IsQuoted = true
 		}
 
 		if len(referral) > 0 {
-			dataMap["referral"] = referral
+			payload.Referral = referral
 		}
 
 		// The media URL/mimetype captured below are also written to the history
@@ -2783,18 +2763,13 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 			// and the event carries a pointer.
 			if isMedia {
 				if source := streamableMedia(evt.Message, mycli.config.WebhookBase64MaxBytes); source != nil {
-					messageMap, ok := dataMap["Message"].(map[string]interface{})
-					if !ok {
-						messageMap = make(map[string]interface{})
-					}
-
 					stored := mycli.streamMedia(evt.Info.ID, source, mycli.downloadToFile(source))
-					messageMap["base64Omitted"] = true
-					messageMap["mimetype"] = source.mimeType
+					body := payload.media()
+					body.Base64Omitted = true
+					body.setMimetype(source.mimeType)
 					if stored.url != "" {
-						messageMap["mediaUrl"] = stored.url
+						body.MediaURL = stored.url
 					}
-					dataMap["Message"] = messageMap
 
 					storedMediaURL, storedLocalMedia = stored.objectURL, stored.local
 					if stored.url != "" {
@@ -2986,9 +2961,8 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 
 				if err != nil {
 					mycli.loggerWrapper.GetLogger(mycli.userID).LogError("[%s] Failed to download/verify media - ID: %s, Size: %d bytes, Duration: %v, Error: %v", mycli.userID, evt.Info.ID, mediaSize, downloadDuration, err)
-					if mm, ok := dataMap["Message"].(map[string]interface{}); ok {
-						mm["mediaError"] = err.Error()
-						dataMap["Message"] = mm
+					if payload.Message != nil {
+						payload.Message.MediaError = err.Error()
 					}
 
 					// Check if it's a timeout error
@@ -3013,10 +2987,7 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 					}
 				}
 
-				messageMap, ok := dataMap["Message"].(map[string]interface{})
-				if !ok {
-					messageMap = make(map[string]interface{})
-				}
+				mediaBody := payload.media()
 
 				// Only process storage if download was successful
 				if err == nil && len(data) > 0 {
@@ -3049,8 +3020,8 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 							mycli.loggerWrapper.GetLogger(mycli.userID).LogWarn("[%s] Continuing message processing without S3 URL - ID: %s", mycli.userID, evt.Info.ID)
 						} else {
 							mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] S3/Minio upload successful - ID: %s, Size: %d bytes, Duration: %v, URL: %s", mycli.userID, evt.Info.ID, len(data), storageDuration, mediaURL)
-							messageMap["mediaUrl"] = mediaURL
-							messageMap["mimetype"] = mimeType
+							mediaBody.MediaURL = mediaURL
+							mediaBody.setMimetype(mimeType)
 							storedMediaURL = mediaURL
 							storedMediaMimetype = mimeType
 						}
@@ -3058,13 +3029,13 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 
 					// The local copy is reachable through the API, so say where it is.
 					if storedLocalMedia && storedMediaURL == "" {
-						messageMap["mediaUrl"] = localmedia.URLPath(evt.Info.ID)
-						messageMap["mimetype"] = mimeType
+						mediaBody.MediaURL = localmedia.URLPath(evt.Info.ID)
+						mediaBody.setMimetype(mimeType)
 					}
 
 					// A file with no declared size can still turn out too large.
 					if int64(len(data)) > mycli.config.WebhookBase64MaxBytes {
-						messageMap["base64Omitted"] = true
+						mediaBody.Base64Omitted = true
 					} else if delivery == "base64" || delivery == "both" {
 						mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Encoding to base64 - ID: %s, Size: %d bytes", mycli.userID, evt.Info.ID, len(data))
 						encodeStart := time.Now()
@@ -3073,13 +3044,12 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 						encodeDuration := time.Since(encodeStart)
 
 						mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Base64 encoding completed - ID: %s, Original: %d bytes, Encoded: %d chars, Duration: %v", mycli.userID, evt.Info.ID, len(data), len(encodeData), encodeDuration)
-						messageMap["base64"] = encodeData
+						mediaBody.Base64 = encodeData
 					}
 				} else {
 					mycli.loggerWrapper.GetLogger(mycli.userID).LogWarn("[%s] Skipping media storage due to download failure - ID: %s", mycli.userID, evt.Info.ID)
 				}
 
-				dataMap["Message"] = messageMap
 			}
 		}
 
@@ -3087,33 +3057,11 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		if isGroup {
 			groupData, err := mycli.getGroupInfoCached(evt.Info.Chat)
 			if err == nil {
-				dataMap["groupData"] = groupData
+				payload.GroupData = groupData
 			}
 		}
 
-		delete(dataMap, "RawMessage")
-
-		if message, ok := dataMap["Message"].(map[string]interface{}); ok {
-			if imageMessage, ok := message["imageMessage"].(map[string]interface{}); ok {
-				delete(imageMessage, "JPEGThumbnail")
-				message["imageMessage"] = imageMessage
-				dataMap["Message"] = message
-			}
-
-			if videoMessage, ok := message["videoMessage"].(map[string]interface{}); ok {
-				delete(videoMessage, "JPEGThumbnail")
-				message["videoMessage"] = videoMessage
-				dataMap["Message"] = message
-			}
-
-			if documentMessage, ok := message["documentMessage"].(map[string]interface{}); ok {
-				delete(documentMessage, "JPEGThumbnail")
-				message["documentMessage"] = documentMessage
-				dataMap["Message"] = message
-			}
-		}
-
-		postMap["data"] = dataMap
+		postMap["data"] = payload
 
 		if mycli.config.DatabaseSaveMessages {
 			// Messages sent from another own device arrive here with IsFromMe;
@@ -3826,6 +3774,11 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		return
 	}
 
+	if doWebhook && !mycli.anyoneWants(postMap) {
+		mycli.loggerWrapper.GetLogger(mycli.userID).LogDebug("[%s] ===== WEBHOOK SKIPPED ===== no subscription for %v", mycli.userID, postMap["event"])
+		return
+	}
+
 	if doWebhook {
 		mycli.addInstanceIdentity(postMap)
 
@@ -3858,6 +3811,23 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 	} else {
 		mycli.loggerWrapper.GetLogger(mycli.userID).LogDebug("[%s] ===== WEBHOOK SKIPPED ===== doWebhook=false", mycli.userID)
 	}
+}
+
+// anyoneWants reports whether an event payload has a consumer. Global AMQP/NATS
+// queues take every event; otherwise the instance's subscriptions decide, as in
+// CallWebhook. With default subscriptions (MESSAGE, SEND_MESSAGE) receipts,
+// presence and typing events, the most frequent ones, used to be encoded to JSON,
+// handed to a goroutine, decoded again and only then dropped.
+func (mycli *MyClient) anyoneWants(postMap map[string]interface{}) bool {
+	if mycli.config == nil || mycli.config.AmqpGlobalEnabled || mycli.config.NatsGlobalEnabled || mycli.Instance == nil {
+		return true
+	}
+	event, ok := postMap["event"].(string)
+	if !ok {
+		return true
+	}
+	subscriptions, _ := parseSubscriptions(mycli.Instance.Events)
+	return webhookMayWant(subscriptions, event)
 }
 
 // webhookEventMeta is the minimal view of an event payload CallWebhook needs in
@@ -3902,164 +3872,107 @@ func (w *whatsmeowService) CallWebhook(instance *instance_model.Instance, queueN
 		return
 	}
 
-	eventArray := strings.Split(instance.Events, ",")
-
-	var subscriptions []string
-
-	if noSubscriptions(instance.Events) {
-		subscriptions = append(subscriptions, event_types.MESSAGE)
-		subscriptions = append(subscriptions, event_types.SEND_MESSAGE)
-	} else {
-		for _, arg := range eventArray {
-			if !event_types.IsEventType(arg) {
-				w.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] Message type discarded: %s", instance.Id, arg)
-				continue
-			}
-			if !utils.Find(subscriptions, arg) {
-				subscriptions = append(subscriptions, arg)
-			}
-
-		}
+	subscriptions, discarded := parseSubscriptions(instance.Events)
+	for _, arg := range discarded {
+		w.loggerWrapper.GetLogger(instance.Id).LogWarn("[%s] Message type discarded: %s", instance.Id, arg)
 	}
-
-	if contains(subscriptions, "ALL") {
-		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-		w.sendToQueueOrWebhook(instance, queueName, jsonData)
+	if !contains(subscriptions, "ALL") {
+		w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] subscriptions %s eventType %s", instance.Id, subscriptions, eventType)
+	}
+	if !webhookWanted(subscriptions, eventType, dataChat, infoChat) {
 		return
 	}
+	w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
+	w.sendToQueueOrWebhook(instance, queueName, jsonData)
+}
 
-	w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] subscriptions %s eventType %s", instance.Id, subscriptions, eventType)
+// parseSubscriptions turns an instance's comma-separated event list into the
+// subscriptions CallWebhook routes by, deduplicated. An empty list means the
+// defaults, MESSAGE and SEND_MESSAGE. Unknown names are returned separately so
+// the caller can log them.
+func parseSubscriptions(events string) (subscriptions, discarded []string) {
+	if noSubscriptions(events) {
+		return []string{event_types.MESSAGE, event_types.SEND_MESSAGE}, nil
+	}
+	for _, arg := range strings.Split(events, ",") {
+		if !event_types.IsEventType(arg) {
+			discarded = append(discarded, arg)
+			continue
+		}
+		if !utils.Find(subscriptions, arg) {
+			subscriptions = append(subscriptions, arg)
+		}
+	}
+	return subscriptions, discarded
+}
+
+// webhookWanted reports whether an instance with these subscriptions receives an
+// event. dataChat and infoChat are the payload's data.Chat and data.Info.Chat:
+// Message, SendMessage and Receipt also reach GROUP and NEWSLETTER subscribers
+// when the chat is a group or a newsletter.
+func webhookWanted(subscriptions []string, eventType, dataChat, infoChat string) bool {
+	if contains(subscriptions, "ALL") {
+		return true
+	}
+	has := func(sub string) bool { return contains(subscriptions, sub) }
+	byChat := func(chat string) bool {
+		return (strings.HasSuffix(chat, "@g.us") && has("GROUP")) ||
+			(strings.HasSuffix(chat, "@newsletter") && has("NEWSLETTER"))
+	}
 
 	switch eventType {
 	case "Message":
-		if contains(subscriptions, "MESSAGE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		} else {
-			// Forward to GROUP/NEWSLETTER subscribers even without MESSAGE subscription
-			if strings.HasSuffix(infoChat, "@g.us") && contains(subscriptions, "GROUP") {
-				w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s (Group)", instance.Id, eventType)
-				w.sendToQueueOrWebhook(instance, queueName, jsonData)
-			} else if strings.HasSuffix(infoChat, "@newsletter") && contains(subscriptions, "NEWSLETTER") {
-				w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s (Newsletter)", instance.Id, eventType)
-				w.sendToQueueOrWebhook(instance, queueName, jsonData)
-			}
-		}
+		return has("MESSAGE") || byChat(infoChat)
 	case "SendMessage":
-		if contains(subscriptions, "SEND_MESSAGE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		} else {
-			if strings.HasSuffix(infoChat, "@g.us") && contains(subscriptions, "GROUP") {
-				w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s (Group)", instance.Id, eventType)
-				w.sendToQueueOrWebhook(instance, queueName, jsonData)
-			} else if strings.HasSuffix(infoChat, "@newsletter") && contains(subscriptions, "NEWSLETTER") {
-				w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s (Newsletter)", instance.Id, eventType)
-				w.sendToQueueOrWebhook(instance, queueName, jsonData)
-			}
-		}
+		return has("SEND_MESSAGE") || byChat(infoChat)
 	case "Receipt":
-		if contains(subscriptions, "READ_RECEIPT") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		} else {
-			if strings.HasSuffix(dataChat, "@g.us") && contains(subscriptions, "GROUP") {
-				w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s (Group)", instance.Id, eventType)
-				w.sendToQueueOrWebhook(instance, queueName, jsonData)
-			} else if strings.HasSuffix(dataChat, "@newsletter") && contains(subscriptions, "NEWSLETTER") {
-				w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s (Newsletter)", instance.Id, eventType)
-				w.sendToQueueOrWebhook(instance, queueName, jsonData)
-			}
-		}
+		return has("READ_RECEIPT") || byChat(dataChat)
 	case "Presence":
-		if contains(subscriptions, "PRESENCE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("PRESENCE")
 	case "HistorySync":
-		if contains(subscriptions, "HISTORY_SYNC") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("HISTORY_SYNC")
 	case "ChatPresence", "Archive":
-		if contains(subscriptions, "CHAT_PRESENCE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("CHAT_PRESENCE")
 	case "CallOffer", "CallAccept", "CallTerminate", "CallOfferNotice", "CallRelayLatency":
-		if contains(subscriptions, "CALL") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("CALL")
 	case "Connected", "PairSuccess", "TemporaryBan", "LoggedOut", "ConnectFailure", "Disconnected", "AccountReachoutTimelock", "PrivacySettings", "Blocklist":
-		if contains(subscriptions, "CONNECTION") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("CONNECTION")
 	case "LabelEdit", "LabelAssociationChat", "LabelAssociationMessage":
-		if contains(subscriptions, "LABEL") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("LABEL")
 	case "Contact", "PushName":
-		if contains(subscriptions, "CONTACT") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("CONTACT")
 	case "Picture":
-		if contains(subscriptions, "PICTURE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("PICTURE")
 	case "UserAbout":
-		if contains(subscriptions, "USER_ABOUT") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("USER_ABOUT")
 	case "GroupInfo", "JoinedGroup":
-		if contains(subscriptions, "GROUP") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("GROUP")
 	case "NewsletterJoin", "NewsletterLeave", "NewsletterLiveUpdate", "NewsletterMuteChange":
-		if contains(subscriptions, "NEWSLETTER") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("NEWSLETTER")
 	case "QRCode", "QRTimeout", "QRSuccess":
-		if contains(subscriptions, "QRCODE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("QRCODE")
 	case "PasskeyRequest", "PasskeyConfirmation", "PasskeyError", "PairError":
-		// Passkey (WebAuthn) events are part of the #wapk pairing flow, and
-		// PairError is a pairing failure, so they are delivered to dedicated
-		// PASSKEY subscribers and to QRCODE subscribers. Previously they hit
-		// `default: return` and were silently dropped, even though myEventHandler
-		// logged "DISPATCHING WEBHOOK" before this filter ran (issue #105).
-		if shouldForwardPasskey(subscriptions) {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		// Part of the #wapk pairing flow, and PairError is a pairing failure:
+		// delivered to PASSKEY and to QRCODE subscribers (issue #105).
+		return shouldForwardPasskey(subscriptions)
 	case "ButtonClick":
-		if contains(subscriptions, "BUTTON_CLICK") || contains(subscriptions, "MESSAGE") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("BUTTON_CLICK") || has("MESSAGE")
 	case "Template", "CloudAccountEvent":
-		if contains(subscriptions, "TEMPLATE") || contains(subscriptions, "CLOUD_ACCOUNT") || contains(subscriptions, "ALL") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
+		return has("TEMPLATE") || has("CLOUD_ACCOUNT")
 	case "CloudIdentityChanged":
-		if contains(subscriptions, "IDENTITY") || contains(subscriptions, "CLOUD_ACCOUNT") || contains(subscriptions, "ALL") {
-			w.loggerWrapper.GetLogger(instance.Id).LogInfo("[%s] Event received of type %s", instance.Id, eventType)
-			w.sendToQueueOrWebhook(instance, queueName, jsonData)
-		}
-
+		return has("IDENTITY") || has("CLOUD_ACCOUNT")
 	default:
-		return
+		return false
 	}
+}
+
+// webhookMayWant reports whether any chat could make webhookWanted accept this
+// event. It lets processEvent skip encoding a payload that CallWebhook would
+// drop, without knowing the chat yet: a group and a newsletter chat are the only
+// ones that widen delivery, so trying both covers every case.
+func webhookMayWant(subscriptions []string, eventType string) bool {
+	return webhookWanted(subscriptions, eventType, "x@g.us", "x@g.us") ||
+		webhookWanted(subscriptions, eventType, "x@newsletter", "x@newsletter")
 }
 
 // noSubscriptions reports whether an instance chose no events. Checking the split
@@ -4409,6 +4322,12 @@ func (w whatsmeowService) StartInstance(instanceId string) error {
 	instance, err := w.instanceRepository.GetInstanceByID(instanceId)
 	if err != nil {
 		return err
+	}
+	// A Cloud API instance has no WhatsApp Web session. Starting one would pair a
+	// new device for it; the callers that reach here on a Cloud instance get the
+	// same error the routes give.
+	if channel.Normalize(instance.Integration) == channel.KindCloud {
+		return &channel.UnsupportedError{Channel: channel.KindCloud, Op: "whatsapp-web session"}
 	}
 
 	if instance.Proxy == "" && w.config.ProxyHost != "" && w.config.ProxyPort != "" && w.config.ProxyUsername != "" && w.config.ProxyPassword != "" {

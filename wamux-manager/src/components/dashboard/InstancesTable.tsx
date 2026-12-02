@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useI18n } from '@/i18n/I18nContext';
 import type { Instance, InstanceOverview } from '@/types/instance';
 import { cn } from '@/utils/cn';
+import '@/i18n/namespaces/dashboard';
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);

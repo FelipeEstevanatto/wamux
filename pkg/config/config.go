@@ -153,6 +153,9 @@ type Config struct {
 	LogMaxAge     int
 	LogDirectory  string
 	LogCompress   bool
+	// LogLevel is the lowest level the per-instance logs keep: DEBUG, INFO,
+	// WARN or ERROR (LOG_LEVEL, default INFO).
+	LogLevel string
 
 	// DashboardCacheTTL bounds how long the dashboard's message aggregations
 	// (/server/stats and /instance/overview counts) may be served from memory.
@@ -860,6 +863,7 @@ func Load() *Config {
 		LogMaxBackups:               logMaxBackups,
 		LogMaxAge:                   logMaxAge,
 		LogDirectory:                logDirectory,
+		LogLevel:                    instanceLogLevel(os.Getenv(config_env.LOG_LEVEL)),
 		LogCompress:                 logCompress,
 		DashboardCacheTTL:           dashboardCacheTTL,
 		MessageRetentionDays:        messageRetentionDays,
@@ -1023,6 +1027,18 @@ func mediaRetentionDays(messageDays int) int {
 		return messageDays
 	}
 	return days
+}
+
+// instanceLogLevel normalises LOG_LEVEL. Anything unknown is the default, INFO,
+// so a typo cannot switch the logs off.
+func instanceLogLevel(raw string) string {
+	switch level := strings.ToUpper(strings.TrimSpace(raw)); level {
+	case "DEBUG", "INFO", "WARN", "ERROR":
+		return level
+	case "WARNING":
+		return "WARN"
+	}
+	return "INFO"
 }
 
 // whatsmeowLogLevel turns DEBUG_ENABLED into a whatsmeow level. The raw value used

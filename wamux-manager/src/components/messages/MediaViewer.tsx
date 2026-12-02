@@ -21,6 +21,7 @@ import type { HistoryMessage } from '@/types/messages';
 import { downloadMessageFile } from '@/utils/downloadMessageFile';
 import { humanSize } from '@/utils/fileInfo';
 import { MAX_SCALE, MIN_SCALE, NO_ZOOM, type Size, type ZoomState } from '@/utils/zoom';
+import '@/i18n/namespaces/messages';
 
 const ZOOM_STEP = 1.5;
 
