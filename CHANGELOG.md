@@ -3,6 +3,15 @@
 ## Unreleased
 
 ### ⚡ Performance
+- Events no instance subscribes to are no longer encoded to JSON and decoded
+  again just to be dropped. With the default subscriptions (MESSAGE,
+  SEND_MESSAGE), a receipt now costs about half the CPU and allocations
+  (~16 µs/72 allocs → ~9 µs/36 allocs); receipts, presence and typing events are
+  the most frequent ones. Global AMQP/NATS queues still receive every event.
+  Webhook routing by subscription is now one function, `webhookWanted`, shared by
+  `CallWebhook` and the pre-check.
+- The URL pattern used for link previews on `/send/text` is compiled once instead
+  of on every send (~7.4 µs and 50 allocations saved per text message).
 - The manager's startup bundle is about 56 kB gzipped smaller. Home and Login are
   lazy-loaded, so zod and react-hook-form no longer load for signed-in visits, and
   each page's translations now ship in that page's chunk instead of up front
