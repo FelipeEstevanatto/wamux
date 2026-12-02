@@ -9,6 +9,11 @@
   (`i18n/namespaces.test.ts` fails if a file uses a namespace without importing it).
 - The manager refetches stale data when the tab regains focus, so instance state is
   current after coming back to the tab.
+- An open conversation in the manager refreshes with one request per incoming
+  message, receipt or poll, instead of one per loaded page: the newest page is
+  fetched and merged into the scrolled-back history (`utils/threadMerge.ts`).
+- Icons and small helpers no longer ride in the shared startup vendor chunk, so
+  each page ships only the icons it uses (about 5 kB gzipped less at startup).
 
 ### 🧹 Cleanup
 - Removed the unreferenced upstream brand/donation images under `public/images/`

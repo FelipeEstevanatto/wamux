@@ -10,6 +10,7 @@ import {
   type DragEvent,
 } from 'react';
 import {
+  focusManager,
   type InfiniteData,
   useInfiniteQuery,
   useMutation,
@@ -66,6 +67,7 @@ import { applyEdits } from '@/utils/messageEdits';
 import { unreadLabel, unreadMessages } from '@/utils/unread';
 import { chatHeading, chatKind, jidUser, type ChatKind } from '@/utils/chatTitle';
 import { captionOf, humanSize, showsInline } from '@/utils/fileInfo';
+import { mergeNewestPage } from '@/utils/threadMerge';
 import '@/i18n/namespaces/messages';
 
 const PAGE_SIZE = 50;
@@ -690,15 +692,35 @@ export default function Messages() {
     void fetchInstances();
   }, [fetchInstances]);
 
+  // Fetch only the newest page and fold it into the loaded thread. Invalidating
+  // would refetch every loaded page in turn: one request per page for each
+  // message, receipt and poll. See utils/threadMerge.ts.
+  const refreshNewestPage = useCallback(
+    async (instId: string, chat: string, instanceToken: string) => {
+      const key = messageKeys.thread(instId, chat);
+      if (!queryClient.getQueryData(key)) {
+        await queryClient.invalidateQueries({ queryKey: key });
+        return;
+      }
+      try {
+        const fresh = await messagesApi.getHistory(instanceToken, chat, PAGE_SIZE);
+        queryClient.setQueryData<ThreadData>(key, (old) =>
+          mergeNewestPage(old, fresh, PAGE_SIZE, undefined)
+        );
+      } catch {
+        // A failed refresh keeps what is on screen; the next event or poll retries.
+      }
+    },
+    [queryClient]
+  );
+
   const refreshThreadAndChats = useCallback(
     (withChats: boolean) => {
       if (!instanceId) return;
       if (refreshTimer.current) window.clearTimeout(refreshTimer.current);
       refreshTimer.current = window.setTimeout(() => {
-        if (selectedChat) {
-          void queryClient.invalidateQueries({
-            queryKey: messageKeys.thread(instanceId, selectedChat),
-          });
+        if (selectedChat && token) {
+          void refreshNewestPage(instanceId, selectedChat, token);
         }
         if (withChats) {
           void queryClient.invalidateQueries({
@@ -707,7 +729,7 @@ export default function Messages() {
         }
       }, 400);
     },
-    [instanceId, queryClient, selectedChat]
+    [instanceId, queryClient, selectedChat, token, refreshNewestPage]
   );
 
   const wsStatus = useInstanceEvents(instance?.id, (event) => {
@@ -756,8 +778,19 @@ export default function Messages() {
     },
     enabled: Boolean(token && selectedChat),
     staleTime: 10_000,
-    refetchInterval: selectedChat && !liveUpdates ? 10_000 : false,
+    // Refreshes go through refreshNewestPage (events, the poll below), never a
+    // refetch of every loaded page.
+    refetchOnWindowFocus: false,
   });
+
+  // Without live events, poll the newest page while the tab is in front.
+  useEffect(() => {
+    if (!selectedChat || !token || !instanceId || liveUpdates) return;
+    const timer = window.setInterval(() => {
+      if (focusManager.isFocused()) void refreshNewestPage(instanceId, selectedChat, token);
+    }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [selectedChat, token, instanceId, liveUpdates, refreshNewestPage]);
 
   const sendersQuery = useQuery<Record<string, string>>({
     queryKey: messageKeys.senders(instanceId, selectedChat),
@@ -1067,9 +1100,7 @@ export default function Messages() {
     onSuccess: async (_data, vars, context) => {
       // Refetch first so the server message is present before the optimistic
       // row is removed (avoids a brief empty gap).
-      await queryClient.invalidateQueries({
-        queryKey: messageKeys.thread(vars.instanceId, vars.chat),
-      });
+      await refreshNewestPage(vars.instanceId, vars.chat, vars.token);
       if (context?.tempId) {
         queryClient.setQueryData<ThreadData>(
           messageKeys.thread(vars.instanceId, vars.chat),
