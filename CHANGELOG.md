@@ -3,6 +3,13 @@
 ## Unreleased
 
 ### ⚡ Performance
+- The `Message` webhook payload is built as a typed struct and encoded once,
+  instead of encoded, decoded into a map, changed and encoded again. An inbound
+  message costs about half the CPU and allocations (~61 µs/227 allocs →
+  ~32 µs/101 allocs). The payload has the same fields and values, with two
+  visible differences: keys inside `data` come in a different order (JSON
+  objects are unordered; the golden files were regenerated), and integers above
+  2^53 are now exact instead of rounded through float64.
 - Events no instance subscribes to are no longer encoded to JSON and decoded
   again just to be dropped. With the default subscriptions (MESSAGE,
   SEND_MESSAGE), a receipt now costs about half the CPU and allocations

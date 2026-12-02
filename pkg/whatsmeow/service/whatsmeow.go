@@ -779,11 +779,9 @@ func (mycli *MyClient) getGroupInfoCached(jid types.JID) (*types.GroupInfo, erro
 }
 
 // stripMessageThumbnails clears the media thumbnails on an incoming message.
-// The webhook payload deletes them anyway, so clearing them before the event is
-// converted to a map avoids base64-encoding (and then decoding) a potentially
-// large thumbnail only to discard it. Media download uses the media keys, not the
-// thumbnail, so stored media is unaffected. Only the fields the payload already
-// drops are cleared, so the emitted JSON is unchanged.
+// The webhook payload never carries them, so clearing them before it is encoded
+// avoids base64-encoding a potentially large thumbnail. Media download uses the
+// media keys, not the thumbnail, so stored media is unaffected.
 func stripMessageThumbnails(m *waE2E.Message) {
 	if m == nil {
 		return
@@ -2659,32 +2657,16 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 			return
 		}
 
-		// Drop thumbnails before the map round trip: the payload discards them
-		// later anyway, so serializing them first is wasted work. The history keeps
-		// the preview, so it has to be read before it goes.
+		// The webhook never carries thumbnails, so drop them before the payload is
+		// built. The history keeps the preview, so it has to be read before it goes.
 		preview := message_content.Thumbnail(evt.Message)
 		stripMessageThumbnails(evt.Message)
 
-		if !mycli.normalizeEventData(postMap) {
-			return
-		}
-
-		dataMap, ok := postMap["data"].(map[string]interface{})
-		if !ok {
-			dataMap = make(map[string]interface{})
-		}
-		// whatsmeow replaced IsNewsletterStatus with StanzaTag. The webhook
-		// already published the old field, so a status stanza still reports it.
-		keepNewsletterStatus(dataMap)
+		// Typed, so the payload is encoded once (see message_payload.go).
+		payload := newMessagePayload(evt)
 
 		if validDestJID != nil {
-			destStr := validDestJID.String()
-			dataMap["recipient"] = destStr
-			dataMap["Recipient"] = destStr
-			if !evt.Info.IsGroup {
-				dataMap["chat"] = destStr
-				dataMap["Chat"] = destStr
-			}
+			payload.setDestination(validDestJID.String(), evt.Info.IsGroup)
 		}
 
 		// Explicit action flags for edit/revoke so consumers do not have to
@@ -2692,11 +2674,9 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		// See issue #92.
 		switch parsedMessageType {
 		case "edit":
-			dataMap["IsEdit"] = true
-			dataMap["messageType"] = "edit"
+			payload.IsEdit, payload.MessageType = true, "edit"
 		case "revoke":
-			dataMap["IsRevoke"] = true
-			dataMap["messageType"] = "revoke"
+			payload.IsRevoke, payload.MessageType = true, "revoke"
 		}
 
 		referral := extractReferralFromMessage(evt.Message)
@@ -2722,17 +2702,12 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		}
 
 		if stanzaID != "" && quotedMessage != nil {
-			quotedMap := make(map[string]interface{})
-
-			quotedMap["stanzaID"] = stanzaID
-			quotedMap["quotedMessage"] = quotedMessage
-
-			dataMap["quoted"] = quotedMap
-			dataMap["isQuoted"] = true
+			payload.Quoted = &quotedPayload{StanzaID: stanzaID, QuotedMessage: quotedMessage}
+			payload.IsQuoted = true
 		}
 
 		if len(referral) > 0 {
-			dataMap["referral"] = referral
+			payload.Referral = referral
 		}
 
 		// The media URL/mimetype captured below are also written to the history
@@ -2783,18 +2758,13 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 			// and the event carries a pointer.
 			if isMedia {
 				if source := streamableMedia(evt.Message, mycli.config.WebhookBase64MaxBytes); source != nil {
-					messageMap, ok := dataMap["Message"].(map[string]interface{})
-					if !ok {
-						messageMap = make(map[string]interface{})
-					}
-
 					stored := mycli.streamMedia(evt.Info.ID, source, mycli.downloadToFile(source))
-					messageMap["base64Omitted"] = true
-					messageMap["mimetype"] = source.mimeType
+					body := payload.media()
+					body.Base64Omitted = true
+					body.setMimetype(source.mimeType)
 					if stored.url != "" {
-						messageMap["mediaUrl"] = stored.url
+						body.MediaURL = stored.url
 					}
-					dataMap["Message"] = messageMap
 
 					storedMediaURL, storedLocalMedia = stored.objectURL, stored.local
 					if stored.url != "" {
@@ -2986,9 +2956,8 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 
 				if err != nil {
 					mycli.loggerWrapper.GetLogger(mycli.userID).LogError("[%s] Failed to download/verify media - ID: %s, Size: %d bytes, Duration: %v, Error: %v", mycli.userID, evt.Info.ID, mediaSize, downloadDuration, err)
-					if mm, ok := dataMap["Message"].(map[string]interface{}); ok {
-						mm["mediaError"] = err.Error()
-						dataMap["Message"] = mm
+					if payload.Message != nil {
+						payload.Message.MediaError = err.Error()
 					}
 
 					// Check if it's a timeout error
@@ -3013,10 +2982,7 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 					}
 				}
 
-				messageMap, ok := dataMap["Message"].(map[string]interface{})
-				if !ok {
-					messageMap = make(map[string]interface{})
-				}
+				mediaBody := payload.media()
 
 				// Only process storage if download was successful
 				if err == nil && len(data) > 0 {
@@ -3049,8 +3015,8 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 							mycli.loggerWrapper.GetLogger(mycli.userID).LogWarn("[%s] Continuing message processing without S3 URL - ID: %s", mycli.userID, evt.Info.ID)
 						} else {
 							mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] S3/Minio upload successful - ID: %s, Size: %d bytes, Duration: %v, URL: %s", mycli.userID, evt.Info.ID, len(data), storageDuration, mediaURL)
-							messageMap["mediaUrl"] = mediaURL
-							messageMap["mimetype"] = mimeType
+							mediaBody.MediaURL = mediaURL
+							mediaBody.setMimetype(mimeType)
 							storedMediaURL = mediaURL
 							storedMediaMimetype = mimeType
 						}
@@ -3058,13 +3024,13 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 
 					// The local copy is reachable through the API, so say where it is.
 					if storedLocalMedia && storedMediaURL == "" {
-						messageMap["mediaUrl"] = localmedia.URLPath(evt.Info.ID)
-						messageMap["mimetype"] = mimeType
+						mediaBody.MediaURL = localmedia.URLPath(evt.Info.ID)
+						mediaBody.setMimetype(mimeType)
 					}
 
 					// A file with no declared size can still turn out too large.
 					if int64(len(data)) > mycli.config.WebhookBase64MaxBytes {
-						messageMap["base64Omitted"] = true
+						mediaBody.Base64Omitted = true
 					} else if delivery == "base64" || delivery == "both" {
 						mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Encoding to base64 - ID: %s, Size: %d bytes", mycli.userID, evt.Info.ID, len(data))
 						encodeStart := time.Now()
@@ -3073,13 +3039,12 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 						encodeDuration := time.Since(encodeStart)
 
 						mycli.loggerWrapper.GetLogger(mycli.userID).LogInfo("[%s] Base64 encoding completed - ID: %s, Original: %d bytes, Encoded: %d chars, Duration: %v", mycli.userID, evt.Info.ID, len(data), len(encodeData), encodeDuration)
-						messageMap["base64"] = encodeData
+						mediaBody.Base64 = encodeData
 					}
 				} else {
 					mycli.loggerWrapper.GetLogger(mycli.userID).LogWarn("[%s] Skipping media storage due to download failure - ID: %s", mycli.userID, evt.Info.ID)
 				}
 
-				dataMap["Message"] = messageMap
 			}
 		}
 
@@ -3087,33 +3052,11 @@ func (mycli *MyClient) processEvent(rawEvt interface{}) {
 		if isGroup {
 			groupData, err := mycli.getGroupInfoCached(evt.Info.Chat)
 			if err == nil {
-				dataMap["groupData"] = groupData
+				payload.GroupData = groupData
 			}
 		}
 
-		delete(dataMap, "RawMessage")
-
-		if message, ok := dataMap["Message"].(map[string]interface{}); ok {
-			if imageMessage, ok := message["imageMessage"].(map[string]interface{}); ok {
-				delete(imageMessage, "JPEGThumbnail")
-				message["imageMessage"] = imageMessage
-				dataMap["Message"] = message
-			}
-
-			if videoMessage, ok := message["videoMessage"].(map[string]interface{}); ok {
-				delete(videoMessage, "JPEGThumbnail")
-				message["videoMessage"] = videoMessage
-				dataMap["Message"] = message
-			}
-
-			if documentMessage, ok := message["documentMessage"].(map[string]interface{}); ok {
-				delete(documentMessage, "JPEGThumbnail")
-				message["documentMessage"] = documentMessage
-				dataMap["Message"] = message
-			}
-		}
-
-		postMap["data"] = dataMap
+		postMap["data"] = payload
 
 		if mycli.config.DatabaseSaveMessages {
 			// Messages sent from another own device arrive here with IsFromMe;
