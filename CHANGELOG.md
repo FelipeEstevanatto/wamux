@@ -10,6 +10,11 @@
   visible differences: keys inside `data` come in a different order (JSON
   objects are unordered; the golden files were regenerated), and integers above
   2^53 are now exact instead of rounded through float64.
+- The `SendMessage` webhook for media sends and the `SendStatus` webhook no
+  longer encode the message, decode it into a map and encode it again: media
+  keys (`base64`, `base64Omitted`) are added by a typed wrapper, and a status
+  message is encoded directly. Same content; keys may come in a different order,
+  and integers above 2^53 are now exact.
 - Events no instance subscribes to are no longer encoded to JSON and decoded
   again just to be dropped. With the default subscriptions (MESSAGE,
   SEND_MESSAGE), a receipt now costs about half the CPU and allocations

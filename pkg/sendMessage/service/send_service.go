@@ -3064,21 +3064,10 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 	postMap["data"] = messageData
 
 	if isMedia && s.config.WebhookFiles {
-		// Convertendo a mensagem para map usando json marshal/unmarshal (só aqui,
-		// porque é preciso injetar a chave base64).
-		msgBytes, err := json.Marshal(messageSent.Message)
-		if err != nil {
-			return nil, fmt.Errorf("failed to marshal message: %v", err)
-		}
-
-		var msgMap map[string]interface{}
-		if err := json.Unmarshal(msgBytes, &msgMap); err != nil {
-			return nil, fmt.Errorf("failed to unmarshal message: %v", err)
-		}
-		if msgMap == nil {
-			msgMap = make(map[string]interface{})
-		}
-		messageData["Message"] = msgMap
+		// The media keys go next to the message's own fields, so the message is
+		// wrapped rather than converted to a map and back (see sentMediaMessage).
+		body := &sentMediaMessage{Message: messageSent.Message}
+		messageData["Message"] = body
 
 		img := msg.GetImageMessage()
 		audio := msg.GetAudioMessage()
@@ -3092,7 +3081,7 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 			size = int64(len(data.MediaData))
 		}
 		if size > s.config.WebhookBase64MaxBytes {
-			msgMap["base64Omitted"] = true
+			body.Base64Omitted = true
 		} else {
 			// Reuse the bytes the caller already uploaded instead of downloading the
 			// media back from WhatsApp (a full round trip plus a second in-memory
@@ -3122,7 +3111,8 @@ func (s *sendService) SendMessage(instance *instance_model.Instance, msg *waE2E.
 			}
 
 			if err == nil {
-				msgMap["base64"] = base64.StdEncoding.EncodeToString(mediaBytes)
+				encoded := base64.StdEncoding.EncodeToString(mediaBytes)
+				body.Base64 = &encoded
 			}
 		}
 	}
@@ -3663,6 +3653,17 @@ func (s *sendService) sendStatusMedia(client *whatsmeow.Client, data *StatusMedi
 	return messageSent, nil
 }
 
+// sentMediaMessage is a sent media message with the keys the SendMessage webhook
+// adds next to its fields. It replaces encoding the message, decoding it into a
+// map to add them and encoding it again; integers above 2^53 also stay exact
+// instead of passing through float64.
+type sentMediaMessage struct {
+	*waE2E.Message
+	// A pointer, because the map path sent "base64": "" for empty media.
+	Base64        *string `json:"base64,omitempty"`
+	Base64Omitted bool    `json:"base64Omitted,omitempty"`
+}
+
 // addInstanceIdentity attaches the routing fields every event carries. The token
 // is omitted when WEBHOOK_INCLUDE_TOKEN=false; the id and name are not secrets
 // and are always present.
@@ -3679,17 +3680,8 @@ func (s *sendService) sendStatusWebhook(messageSent *MessageSendStruct, instance
 	postMap["event"] = "SendStatus"
 	messageData := make(map[string]interface{})
 	messageData["Info"] = messageSent.Info
-	msgBytes, err := json.Marshal(messageSent.Message)
-	if err != nil {
-		s.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to marshal status message: %v", instance.Id, err)
-		return
-	}
-	var msgMap map[string]interface{}
-	if err := json.Unmarshal(msgBytes, &msgMap); err != nil {
-		s.loggerWrapper.GetLogger(instance.Id).LogError("[%s] Failed to unmarshal status message: %v", instance.Id, err)
-		return
-	}
-	messageData["Message"] = msgMap
+	// The typed message encodes to the same object a map round trip produced.
+	messageData["Message"] = messageSent.Message
 	messageData["MessageContextInfo"] = messageSent.MessageContextInfo
 	postMap["data"] = messageData
 	s.addInstanceIdentity(postMap, instance)
