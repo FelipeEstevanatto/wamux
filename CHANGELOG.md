@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### ⚡ Performance
+- `LOG_LEVEL` (`DEBUG`, `INFO`, `WARN`, `ERROR`; default `INFO`) sets the
+  lowest level kept in the per-instance logs, and a filtered line is dropped
+  before it is formatted. With `WARN`, an inbound message costs about a quarter
+  less CPU (~22 µs → ~17 µs; a receipt ~13 µs → ~9 µs). The per-instance logs
+  no longer keep `DEBUG` lines by default; set `LOG_LEVEL=DEBUG` to get them back.
 - The `Message` webhook payload is built as a typed struct and encoded once,
   instead of encoded, decoded into a map, changed and encoded again. An inbound
   message costs about half the CPU and allocations (~61 µs/227 allocs →
@@ -61,6 +66,13 @@
   README matches the code.
 
 ### 🚀 Features (Cloud API)
+- **Manager:** the Cloud API card gains a **Profile** tab (about, description,
+  address, email, websites, category, picture), a **Blocked** tab, a
+  coexistence option in Embedded Signup and a "sync contacts and history" panel
+  with the 24-hour deadline, a **Send** action on approved templates (marketing
+  templates can go through the Marketing Messages API), and the onboarding
+  status of the Marketing Messages API. The whole card is now translated
+  (Portuguese and English); it was English-only.
 - **Coexistence.** Embedded Signup can onboard a number already used with the
   WhatsApp Business app (`{"coexistence": true}`), and `POST
   /cloud/coexistence/sync` asks Meta for the app's contacts and history.

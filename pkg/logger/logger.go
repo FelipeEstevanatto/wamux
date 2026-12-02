@@ -72,6 +72,29 @@ type Logger struct {
 	closed    atomic.Bool
 	discard   bool
 	wg        sync.WaitGroup
+
+	// minLevel is the lowest level written (see levelRank). A line below it is
+	// dropped before it is formatted, which is most of what logging costs.
+	minLevel int
+}
+
+// levelRank orders the levels; config.LogLevel picks the minimum.
+func levelRank(level string) int {
+	switch level {
+	case "DEBUG":
+		return 0
+	case "WARN":
+		return 2
+	case "ERROR":
+		return 3
+	}
+	return 1 // INFO
+}
+
+// Enabled reports whether a line at level would be written, so a caller can
+// skip building an expensive message.
+func (l *Logger) Enabled(level string) bool {
+	return l != nil && !l.discard && levelRank(level) >= l.minLevel
 }
 
 type LogEntry struct {
@@ -208,6 +231,7 @@ func newLogger(instanceId string, config *config.Config) *Logger {
 		queue:      make(chan []byte, logQueueSize),
 		flush:      make(chan chan struct{}),
 		done:       make(chan struct{}),
+		minLevel:   levelRank(config.LogLevel),
 	}
 
 	logger.wg.Add(1)
@@ -228,7 +252,11 @@ func (l *Logger) LogError(format string, args ...interface{}) {
 	applog.Logger.LogError(format, args...)
 }
 
+// LogWarn also reaches the process log, unless LOG_LEVEL=ERROR filters it.
 func (l *Logger) LogWarn(format string, args ...interface{}) {
+	if l != nil && !l.Enabled("WARN") {
+		return
+	}
 	l.log("WARN", format, args...)
 	applog.Logger.LogWarn(format, args...)
 }
@@ -241,7 +269,7 @@ func (l *Logger) LogDebug(format string, args ...interface{}) {
 // and JSON encoding) run outside any lock; the queue send is non-blocking with
 // a direct-write fallback, so logging never waits on a full buffer.
 func (l *Logger) log(level string, format string, args ...interface{}) {
-	if l == nil || l.discard {
+	if l == nil || l.discard || levelRank(level) < l.minLevel {
 		return
 	}
 	entry := LogEntry{

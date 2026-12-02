@@ -66,7 +66,8 @@ O job de limpeza roda a cada 6 horas. `evo_cleanup_deleted_total{table}` no
 
 | Variável | Padrão | Valores | Descrição |
 |----------|--------|---------|-----------|
-| `DEBUG_ENABLED` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` | Nível de log |
+| `DEBUG_ENABLED` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` | Nível de log do protocolo (whatsmeow) e do log do processo |
+| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARN`, `ERROR` | Nível mínimo dos logs por instância (arquivos e visualizador do painel). `WARN` deixa de escrever as linhas informativas de cada evento e reduz em cerca de 25% a CPU de cada mensagem |
 | `LOG_TYPE` | `console` | `console`, `file` | Destino de saída |
 | `LOG_DIRECTORY` | `/app/logs` | - | Diretório de arquivos de log |
 | `LOG_MAX_SIZE` | `100` | - | Tamanho máximo por arquivo (MB) |

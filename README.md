@@ -202,6 +202,7 @@ A few of the most-used settings:
 | `MAX_UPLOAD_BYTES` | Largest file `/send/media` accepts; files over 64 MiB stream through disk and must be a document or an MP4 video | `2147483648` |
 | `MEDIA_RETENTION_DAYS` | Days to keep stored media (`0` keeps it forever) | `MESSAGE_RETENTION_DAYS` |
 | `REREQUEST_FROM_PHONE` | Ask the phone to resend messages that failed to decrypt | `false` |
+| `LOG_LEVEL` | Lowest level kept in the per-instance logs; `WARN` saves about a quarter of the CPU per message | `INFO` |
 | `HTTP_ACCESS_LOG` | Request log: `errors`, `all` or `off` | `errors` |
 | `TRUSTED_PROXIES` | Who may set `X-Forwarded-For`: IPs/CIDRs, or `none` | private addresses, so a local reverse proxy needs nothing |
 | `NATS_JETSTREAM` | Publish through an existing NATS stream (at-least-once + dedupe) | `false` |

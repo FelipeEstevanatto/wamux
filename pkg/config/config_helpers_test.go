@@ -174,3 +174,13 @@ func TestMaxUploadBytes(t *testing.T) {
 		}
 	}
 }
+
+func TestInstanceLogLevel(t *testing.T) {
+	for raw, want := range map[string]string{
+		"": "INFO", "debug": "DEBUG", " Warn ": "WARN", "warning": "WARN", "ERROR": "ERROR", "verbose": "INFO",
+	} {
+		if got := instanceLogLevel(raw); got != want {
+			t.Errorf("instanceLogLevel(%q) = %q, want %q", raw, got, want)
+		}
+	}
+}
