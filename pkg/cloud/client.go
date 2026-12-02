@@ -139,8 +139,18 @@ func (c *Client) EffectiveRPS() float64 { return c.limiter.RPS() }
 // SendMessage posts a message payload. It is intentionally single-attempt:
 // re-sending a POST after a timeout can duplicate a customer message.
 func (c *Client) SendMessage(ctx context.Context, token, phoneNumberID string, payload any) (SendResponse, error) {
+	return c.send(ctx, token, phoneNumberID, "messages", payload)
+}
+
+// SendMarketingMessage sends a marketing template through the Marketing
+// Messages API. The body is the same as /messages.
+func (c *Client) SendMarketingMessage(ctx context.Context, token, phoneNumberID string, payload any) (SendResponse, error) {
+	return c.send(ctx, token, phoneNumberID, "marketing_messages", payload)
+}
+
+func (c *Client) send(ctx context.Context, token, phoneNumberID, endpoint string, payload any) (SendResponse, error) {
 	var out SendResponse
-	err := c.doJSON(ctx, token, http.MethodPost, phoneNumberID+"/messages", payload, &out, false)
+	err := c.doJSON(ctx, token, http.MethodPost, phoneNumberID+"/"+endpoint, payload, &out, false)
 	return out, err
 }
 
@@ -638,4 +648,53 @@ func (c *Client) Request(ctx context.Context, token, method, path string, payloa
 		return nil, err
 	}
 	return out, nil
+}
+
+// ResumableUpload sends a file through Meta's Resumable Upload API and returns
+// its handle ("h"), which fields such as profile_picture_handle take. It opens
+// an upload session on the app, then posts the bytes in one piece.
+func (c *Client) ResumableUpload(ctx context.Context, token, appID, fileName, mime string, data []byte) (string, error) {
+	var session struct {
+		ID string `json:"id"`
+	}
+	q := url.Values{}
+	q.Set("file_name", fileName)
+	q.Set("file_length", strconv.Itoa(len(data)))
+	q.Set("file_type", mime)
+	if err := c.doJSON(ctx, token, http.MethodPost, appID+"/uploads?"+q.Encode(), nil, &session, false); err != nil {
+		return "", err
+	}
+	if session.ID == "" {
+		return "", fmt.Errorf("graph upload session has no id")
+	}
+
+	ctx, cancel := c.withTimeout(ctx, c.timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.url(session.ID), bytes.NewReader(data))
+	if err != nil {
+		return "", err
+	}
+	// The upload endpoint documents the OAuth scheme and a byte offset; the
+	// whole file goes in one request, so the offset is 0.
+	req.Header.Set("Authorization", "OAuth "+token)
+	req.Header.Set("file_offset", "0")
+	req.Header.Set("User-Agent", "WaMux")
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return "", graphErrorFromResponse(resp, http.MethodPost, req.URL.String())
+	}
+	var out struct {
+		H string `json:"h"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&out); err != nil {
+		return "", err
+	}
+	if out.H == "" {
+		return "", fmt.Errorf("graph upload returned no handle")
+	}
+	return out.H, nil
 }

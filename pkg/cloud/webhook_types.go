@@ -84,21 +84,65 @@ type PaymentConfigurationUpdateValue struct {
 	UpdatedAt string `json:"updated_at,omitempty"`
 }
 
-type MessageEchoValue struct {
-	MessagingProduct string `json:"messaging_product,omitempty"`
-	Metadata         struct {
-		DisplayPhoneNumber string `json:"display_phone_number,omitempty"`
-		PhoneNumberID      string `json:"phone_number_id,omitempty"`
-	} `json:"metadata"`
-	Messages []inboundMessage `json:"messages,omitempty"`
+// webhookMetadata identifies the business number a webhook is about.
+type webhookMetadata struct {
+	DisplayPhoneNumber string `json:"display_phone_number,omitempty"`
+	PhoneNumberID      string `json:"phone_number_id,omitempty"`
 }
 
+// MessageEchoValue is smb_message_echoes: messages the business sent from the
+// WhatsApp Business app on a coexistence number. Each echo is decoded twice (as
+// an inboundMessage for its content, and as echoTarget for the recipient), so
+// it is kept raw here.
+type MessageEchoValue struct {
+	MessagingProduct string            `json:"messaging_product,omitempty"`
+	Metadata         webhookMetadata   `json:"metadata"`
+	Contacts         []webhookContact  `json:"contacts,omitempty"`
+	MessageEchoes    []json.RawMessage `json:"message_echoes,omitempty"`
+}
+
+// HistoryValue is one chunk of a coexistence history sync.
 type HistoryValue struct {
-	MessagingProduct string `json:"messaging_product,omitempty"`
-	Metadata         struct {
-		DisplayPhoneNumber string `json:"display_phone_number,omitempty"`
-		PhoneNumberID      string `json:"phone_number_id,omitempty"`
+	MessagingProduct string          `json:"messaging_product,omitempty"`
+	Metadata         webhookMetadata `json:"metadata"`
+	History          []historyChunk  `json:"history,omitempty"`
+}
+
+type historyChunk struct {
+	Metadata struct {
+		Phase      int `json:"phase"`
+		ChunkOrder int `json:"chunk_order"`
+		Progress   int `json:"progress"`
 	} `json:"metadata"`
+	Threads []historyThread `json:"threads,omitempty"`
+	Errors  []webhookError  `json:"errors,omitempty"`
+}
+
+type historyThread struct {
+	ID       string            `json:"id"`
+	Messages []json.RawMessage `json:"messages,omitempty"`
+}
+
+// SmbAppStateSyncValue is the coexistence contact sync: the business app's
+// contacts, then each later add or remove.
+type SmbAppStateSyncValue struct {
+	MessagingProduct string          `json:"messaging_product,omitempty"`
+	Metadata         webhookMetadata `json:"metadata"`
+	StateSync        []struct {
+		Type    string `json:"type"`
+		Action  string `json:"action"`
+		Contact struct {
+			FullName     string `json:"full_name"`
+			FirstName    string `json:"first_name"`
+			PhoneNumber  string `json:"phone_number"`
+			UserID       string `json:"user_id"`
+			ParentUserID string `json:"parent_user_id"`
+			Username     string `json:"username"`
+		} `json:"contact"`
+		Metadata struct {
+			Timestamp string `json:"timestamp"`
+		} `json:"metadata"`
+	} `json:"state_sync,omitempty"`
 }
 
 // knownWebhookFields is the coverage table. Fields that are deliberately
@@ -112,7 +156,7 @@ var knownWebhookFields = map[string]struct{}{
 	"account_alerts": {}, "account_review_update": {}, "business_capability_update": {},
 	"security": {}, "business_username_updates": {}, "user_preferences": {},
 	"payment_configuration_update": {}, "partner_solutions": {}, "history": {},
-	"smb_message_echoes": {}, "calls": {},
+	"smb_message_echoes": {}, "smb_app_state_sync": {}, "calls": {},
 }
 
 func isKnownWebhookField(field string) bool {
@@ -141,6 +185,7 @@ var typedWebhookFields = map[string]any{
 	"partner_solutions":                  PartnerSolutionsValue{},
 	"history":                            HistoryValue{},
 	"smb_message_echoes":                 SmbMessageEchoesValue{},
+	"smb_app_state_sync":                 SmbAppStateSyncValue{},
 	"calls":                              CallsValue{},
 }
 

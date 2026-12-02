@@ -79,6 +79,11 @@ type TemplateStruct struct {
 	Language      string `json:"language" example:"en_US"`
 	Components    any    `json:"components,omitempty"`
 	Id            string `json:"id,omitempty"`
+	// Cloud only: send a marketing template through Meta's Marketing Messages
+	// API, which optimises delivery. productPolicy is CLOUD_API_FALLBACK
+	// (default) or STRICT.
+	MarketingMessages bool   `json:"marketingMessages,omitempty" example:"false"`
+	ProductPolicy     string `json:"productPolicy,omitempty" example:"CLOUD_API_FALLBACK"`
 }
 
 type sendService struct {
@@ -3883,4 +3888,45 @@ type ProductListStruct struct {
 	Footer        string               `json:"footer,omitempty"`
 	Sections      []ProductListSection `json:"sections"`
 	Quoted        QuotedStruct         `json:"quoted,omitempty"`
+}
+
+// LocationRequestStruct is the body for POST /send/location-request (Cloud).
+type LocationRequestStruct struct {
+	Number        string       `json:"number" example:"5511999999999"`
+	Recipient     string       `json:"recipient,omitempty" example:"US.13491208655302741918"`
+	RecipientType string       `json:"recipientType,omitempty" example:"individual"`
+	Id            string       `json:"id,omitempty"`
+	Body          string       `json:"body" example:"Where should we deliver?"`
+	Quoted        QuotedStruct `json:"quoted,omitempty"`
+}
+
+// CallButtonStruct is the body for POST /send/call-button (Cloud).
+type CallButtonStruct struct {
+	Number        string `json:"number" example:"5511999999999"`
+	Recipient     string `json:"recipient,omitempty" example:"US.13491208655302741918"`
+	RecipientType string `json:"recipientType,omitempty" example:"individual"`
+	Id            string `json:"id,omitempty"`
+	Body          string `json:"body" example:"Talk to our team"`
+	// Button label, at most 20 characters. Meta's default is "Call Now".
+	DisplayText string `json:"displayText,omitempty" example:"Call us"`
+	// How long the button works, 1 to 43200 minutes. Meta's default is 7 days.
+	TTLMinutes int `json:"ttlMinutes,omitempty" example:"1440"`
+	// Returned as cta_payload on the calls webhook when the call starts.
+	Payload string       `json:"payload,omitempty" example:"order-123"`
+	Quoted  QuotedStruct `json:"quoted,omitempty"`
+}
+
+// AddressMessageStruct is the body for POST /send/address (Cloud, India only).
+type AddressMessageStruct struct {
+	Number        string `json:"number" example:"919999999999"`
+	Recipient     string `json:"recipient,omitempty"`
+	RecipientType string `json:"recipientType,omitempty" example:"individual"`
+	Id            string `json:"id,omitempty"`
+	Body          string `json:"body" example:"Please confirm your delivery address"`
+	// Country code; Meta supports only IN.
+	Country          string            `json:"country,omitempty" example:"IN"`
+	Values           map[string]any    `json:"values,omitempty"`
+	SavedAddresses   []map[string]any  `json:"savedAddresses,omitempty"`
+	ValidationErrors map[string]string `json:"validationErrors,omitempty"`
+	Quoted           QuotedStruct      `json:"quoted,omitempty"`
 }

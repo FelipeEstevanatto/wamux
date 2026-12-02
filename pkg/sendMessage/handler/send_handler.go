@@ -41,6 +41,9 @@ type SendHandler interface {
 	SendCatalog(ctx *gin.Context)
 	SendProductList(ctx *gin.Context)
 	SendContactRequest(ctx *gin.Context)
+	SendLocationRequest(ctx *gin.Context)
+	SendCallButton(ctx *gin.Context)
+	SendAddress(ctx *gin.Context)
 }
 
 // cloudExtras is implemented by the send router. Keeping it optional avoids
@@ -49,6 +52,9 @@ type cloudExtras interface {
 	SendCatalog(*send_service.CatalogStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
 	SendProductList(*send_service.ProductListStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
 	SendContactRequest(*send_service.ContactRequestStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
+	SendLocationRequest(*send_service.LocationRequestStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
+	SendCallButton(*send_service.CallButtonStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
+	SendAddress(*send_service.AddressMessageStruct, *instance_model.Instance) (*send_service.MessageSendStruct, error)
 }
 
 type sendHandler struct {
@@ -1120,4 +1126,60 @@ func writeSendError(ctx *gin.Context, err error) {
 	default:
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 	}
+}
+
+// cloudOnly binds a Cloud-only send body, checks the target and runs send.
+func cloudOnly[T any](ctx *gin.Context, svc send_service.SendService, target func(*T) (string, string), send func(cloudExtras, *T, *instance_model.Instance) (*send_service.MessageSendStruct, error)) {
+	instance, ok := ctx.MustGet("instance").(*instance_model.Instance)
+	if !ok {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
+		return
+	}
+	data := new(T)
+	if err := ctx.ShouldBindJSON(data); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if number, recipient := target(data); number == "" && recipient == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "phone number or recipient is required"})
+		return
+	}
+	extras, ok := svc.(cloudExtras)
+	if !ok {
+		ctx.JSON(http.StatusNotImplemented, gin.H{"error": "not_implemented_on_channel", "message": "this message type is not supported on this channel"})
+		return
+	}
+	message, err := send(extras, data, instance)
+	if err != nil {
+		writeSendError(ctx, err)
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"message": "success", "data": message})
+}
+
+// SendLocationRequest asks the recipient to share their location (Cloud).
+func (s *sendHandler) SendLocationRequest(ctx *gin.Context) {
+	cloudOnly(ctx, s.sendMessageService,
+		func(d *send_service.LocationRequestStruct) (string, string) { return d.Number, d.Recipient },
+		func(e cloudExtras, d *send_service.LocationRequestStruct, i *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+			return e.SendLocationRequest(d, i)
+		})
+}
+
+// SendCallButton sends a button that calls the business (Cloud).
+func (s *sendHandler) SendCallButton(ctx *gin.Context) {
+	cloudOnly(ctx, s.sendMessageService,
+		func(d *send_service.CallButtonStruct) (string, string) { return d.Number, d.Recipient },
+		func(e cloudExtras, d *send_service.CallButtonStruct, i *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+			return e.SendCallButton(d, i)
+		})
+}
+
+// SendAddress asks for a delivery address (Cloud, India only).
+func (s *sendHandler) SendAddress(ctx *gin.Context) {
+	cloudOnly(ctx, s.sendMessageService,
+		func(d *send_service.AddressMessageStruct) (string, string) { return d.Number, d.Recipient },
+		func(e cloudExtras, d *send_service.AddressMessageStruct, i *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+			return e.SendAddress(d, i)
+		})
 }

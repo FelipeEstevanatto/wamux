@@ -38,10 +38,6 @@ func unsupported(op string) error {
 	return &channel.UnsupportedError{Channel: channel.KindCloud, Op: op}
 }
 
-func notImplemented(op string) error {
-	return &channel.NotImplementedError{Channel: channel.KindCloud, Op: op}
-}
-
 func (r *Router) SendText(data *send_service.TextStruct, inst *instance_model.Instance) (*send_service.MessageSendStruct, error) {
 	if !isCloud(inst) {
 		return r.baileys.SendText(data, inst)
@@ -202,7 +198,82 @@ func (r *Router) SendCarousel(data *send_service.CarouselStruct, inst *instance_
 	if !isCloud(inst) {
 		return r.baileys.SendCarousel(data, inst)
 	}
-	return nil, notImplemented("send/carousel")
+	msg, err := cloudCarousel(data)
+	if err != nil {
+		return nil, err
+	}
+	res, err := r.cloud.SendCarousel(context.Background(), inst, msg)
+	return toMessageSend(res, err), err
+}
+
+// cloudCarousel maps the WhatsApp Web carousel body onto Cloud's. Cloud cards
+// have no title, subtitle or footer, and only URL and reply buttons; those
+// are refused rather than dropped, so a message never goes out with less than
+// was asked for.
+func cloudCarousel(data *send_service.CarouselStruct) (channel.CarouselMessage, error) {
+	if data.Footer != "" {
+		return channel.CarouselMessage{}, unsupported("send/carousel footer")
+	}
+	msg := channel.CarouselMessage{
+		To: data.Number, Body: data.Body, ReplyTo: data.Quoted.MessageID, OperationID: data.Id,
+	}
+	for _, card := range data.Cards {
+		if card.Footer != "" || card.Header.Title != "" || card.Header.Subtitle != "" {
+			return channel.CarouselMessage{}, unsupported("send/carousel card title, subtitle or footer")
+		}
+		out := channel.CarouselCard{ImageURL: card.Header.ImageUrl, VideoURL: card.Header.VideoUrl, Body: card.Body.Text}
+		for _, b := range card.Buttons {
+			switch strings.ToUpper(strings.TrimSpace(b.Type)) {
+			case "URL":
+				out.URLButton = &channel.InteractiveButton{Type: "url", Text: b.DisplayText, URL: b.Id}
+			case "", "REPLY":
+				out.QuickReplies = append(out.QuickReplies, channel.InteractiveButton{Type: "reply", Text: b.DisplayText, ID: b.Id})
+			default:
+				return channel.CarouselMessage{}, unsupported("send/carousel " + strings.ToLower(b.Type) + " button")
+			}
+		}
+		msg.Cards = append(msg.Cards, out)
+	}
+	return msg, nil
+}
+
+// SendLocationRequest is a Cloud-only request for the recipient's location.
+func (r *Router) SendLocationRequest(data *send_service.LocationRequestStruct, inst *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+	if !isCloud(inst) {
+		return nil, unsupported("send/location-request")
+	}
+	res, err := r.cloud.SendLocationRequest(context.Background(), inst, channel.LocationRequestMessage{
+		To: data.Number, Recipient: data.Recipient, RecipientType: data.RecipientType,
+		Body: data.Body, ReplyTo: data.Quoted.MessageID, OperationID: data.Id,
+	})
+	return toMessageSend(res, err), err
+}
+
+// SendCallButton is a Cloud-only button that calls the business.
+func (r *Router) SendCallButton(data *send_service.CallButtonStruct, inst *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+	if !isCloud(inst) {
+		return nil, unsupported("send/call-button")
+	}
+	res, err := r.cloud.SendCallButton(context.Background(), inst, channel.CallButtonMessage{
+		To: data.Number, Recipient: data.Recipient, RecipientType: data.RecipientType,
+		Body: data.Body, DisplayText: data.DisplayText, TTLMinutes: data.TTLMinutes, Payload: data.Payload,
+		ReplyTo: data.Quoted.MessageID, OperationID: data.Id,
+	})
+	return toMessageSend(res, err), err
+}
+
+// SendAddress is a Cloud-only address request (India only).
+func (r *Router) SendAddress(data *send_service.AddressMessageStruct, inst *instance_model.Instance) (*send_service.MessageSendStruct, error) {
+	if !isCloud(inst) {
+		return nil, unsupported("send/address")
+	}
+	res, err := r.cloud.SendAddress(context.Background(), inst, channel.AddressMessage{
+		To: data.Number, Recipient: data.Recipient, RecipientType: data.RecipientType,
+		Body: data.Body, Country: data.Country, Values: data.Values,
+		SavedAddresses: data.SavedAddresses, ValidationErrors: data.ValidationErrors,
+		ReplyTo: data.Quoted.MessageID, OperationID: data.Id,
+	})
+	return toMessageSend(res, err), err
 }
 
 func (r *Router) SendEvent(data *send_service.EventStruct, inst *instance_model.Instance) (*send_service.MessageSendStruct, error) {
@@ -306,6 +377,7 @@ func (r *Router) SendTemplate(data *send_service.TemplateStruct, inst *instance_
 	res, err := r.cloud.SendTemplate(context.Background(), inst, channel.TemplateMessage{
 		To: data.Number, Recipient: data.Recipient, RecipientType: data.RecipientType,
 		Name: data.Name, Language: data.Language, Components: data.Components, OperationID: data.Id,
+		MarketingMessages: data.MarketingMessages, ProductPolicy: data.ProductPolicy,
 	})
 	return toMessageSend(res, err), err
 }

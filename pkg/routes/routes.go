@@ -284,6 +284,11 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 			cloudRoutes.POST("/embedded/select", r.cloudHandler.SelectEmbeddedAsset)
 			cloudRoutes.POST("/read", r.cloudHandler.MarkRead)
 			cloudRoutes.GET("/diagnostics", r.cloudHandler.Diagnostics)
+			cloudRoutes.GET("/profile", r.cloudHandler.GetBusinessProfile)
+			cloudRoutes.POST("/profile", r.cloudHandler.UpdateBusinessProfile)
+			cloudRoutes.POST("/profile/picture", r.cloudHandler.SetBusinessProfilePicture)
+			cloudRoutes.POST("/coexistence/sync", r.cloudHandler.RequestCoexistenceSync)
+			cloudRoutes.GET("/marketing-messages/status", r.cloudHandler.MarketingMessagesStatus)
 			cloudRoutes.GET("/contacts/:contactId", r.cloudHandler.GetContact)
 			cloudRoutes.POST("/contacts/:contactId/reconcile", r.cloudHandler.ReconcileContact)
 			cloudRoutes.GET("/identity-events", r.cloudHandler.ListIdentityEvents)
@@ -358,6 +363,9 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 			routes.POST("/catalog", r.withIdempotency(r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.sendHandler.SendCatalog)...)
 			routes.POST("/contact-request", r.withIdempotency(r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.sendHandler.SendContactRequest)...)
 			routes.POST("/request-contact-info", r.withIdempotency(r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.sendHandler.SendContactRequest)...)
+			routes.POST("/location-request", r.withIdempotency(r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.sendHandler.SendLocationRequest)...)
+			routes.POST("/call-button", r.withIdempotency(r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.sendHandler.SendCallButton)...)
+			routes.POST("/address", r.withIdempotency(r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.sendHandler.SendAddress)...)
 			routes.POST("/status/text", r.withIdempotency(r.sendHandler.SendStatusText)...)
 			routes.POST("/status/media", r.withIdempotency(r.uploadGuard(), r.sendHandler.SendStatusMedia)...)
 		}
@@ -365,23 +373,24 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/user")
 	{
 		routes.Use(r.authMiddleware.Auth)
-		routes.Use(whatsAppWebOnly())
+		// block, unblock, blocklist, profileStatus and profilePicture also serve
+		// Cloud instances (pkg/user/router); the rest need WhatsApp Web.
 		{
-			routes.POST("/info", r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.GetUser)
-			routes.POST("/check", r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.userHandler.CheckUser)
-			routes.POST("/avatar", r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.GetAvatar)
-			routes.GET("/contacts", r.userHandler.GetContacts)
-			routes.POST("/savecontact", r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.SaveContact)
-			routes.POST("/contacts", r.userHandler.SaveContact) // legacy alias for /savecontact
-			routes.GET("/privacy", r.userHandler.GetPrivacy)
-			routes.POST("/privacy", r.userHandler.SetPrivacy)
+			routes.POST("/info", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.GetUser)
+			routes.POST("/check", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.userHandler.CheckUser)
+			routes.POST("/avatar", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.GetAvatar)
+			routes.GET("/contacts", whatsAppWebOnly(), r.userHandler.GetContacts)
+			routes.POST("/savecontact", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.SaveContact)
+			routes.POST("/contacts", whatsAppWebOnly(), r.userHandler.SaveContact) // legacy alias for /savecontact
+			routes.GET("/privacy", whatsAppWebOnly(), r.userHandler.GetPrivacy)
+			routes.POST("/privacy", whatsAppWebOnly(), r.userHandler.SetPrivacy)
 			routes.POST("/block", r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.BlockContact)
 			routes.POST("/unblock", r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.UnblockContact)
 			routes.GET("/blocklist", r.userHandler.GetBlockList)
 			routes.POST("/profilePicture", r.userHandler.SetProfilePicture)
-			routes.POST("/profileName", r.userHandler.SetProfileName)
+			routes.POST("/profileName", whatsAppWebOnly(), r.userHandler.SetProfileName)
 			routes.POST("/profileStatus", r.userHandler.SetProfileStatus)
-			routes.POST("/lid", r.jidValidationMiddleware.ValidateJIDFields("lid", "groupJid"), r.userHandler.ResolveLid)
+			routes.POST("/lid", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateJIDFields("lid", "groupJid"), r.userHandler.ResolveLid)
 		}
 	}
 	routes = eng.Group("/message")

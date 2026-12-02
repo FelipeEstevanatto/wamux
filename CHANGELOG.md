@@ -36,6 +36,37 @@
 - Icons and small helpers no longer ride in the shared startup vendor chunk, so
   each page ships only the icons it uses (about 5 kB gzipped less at startup).
 
+### 🚀 Features (Cloud API)
+- **Coexistence.** Embedded Signup can onboard a number already used with the
+  WhatsApp Business app (`{"coexistence": true}`), and `POST
+  /cloud/coexistence/sync` asks Meta for the app's contacts and history.
+  Messages sent from the phone app (`smb_message_echoes`) are stored and emitted
+  as `SendMessage` (`fromBusinessApp`), history chunks are stored and reported as
+  `HistorySync`, and the app's contacts become `Contact` events. They were only
+  raw account events before.
+- **Block list and business profile.** `/user/block`, `/user/unblock`,
+  `/user/blocklist`, `/user/profileStatus` and `/user/profilePicture` work on
+  Cloud instances; `GET/POST /cloud/profile` and `POST /cloud/profile/picture`
+  manage the whole profile.
+- **New messages:** media carousel on `/send/carousel`, and Cloud-only
+  `/send/location-request`, `/send/call-button` and `/send/address` (India).
+  Address and Flow answers arrive decoded in `data.nfmReply`.
+- **Marketing Messages API:** `/send/template` with `"marketingMessages": true`
+  (and optional `productPolicy`), plus `GET /cloud/marketing-messages/status`.
+
+### 🐛 Fixes (Cloud API, Meta docs review)
+- Messages in a Groups API group were stored and sent to webhooks as a 1:1 chat
+  with their author, and opened that author's 24-hour window. They now belong to
+  the group (`Info.Chat` = group, `Info.IsGroup`, `key.participant`) and open no
+  window; Typebot ignores them. Group receipts name the group and the member.
+- Receipts carry Meta's `pricing`, `conversation` and `biz_opaque_callback_data`
+  (as `bizOpaqueCallbackData`), plus the raw status in `cloudStatus`; they were
+  dropped.
+- `from_parent_user_id` is read, and each message in a batched webhook is
+  matched to its own sender in `contacts[]` instead of the first one.
+- The Embedded Signup URL follows `CLOUD_API_GRAPH_VERSION` instead of a fixed
+  `v27.0`.
+
 ### 🐛 Fixes (Cloud API)
 - **A Cloud (`WHATSAPP-BUSINESS`) instance no longer gets a WhatsApp Web
   session.** Routes that need WhatsApp Web (`/user/*`, `/group/*`, most of

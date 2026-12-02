@@ -188,6 +188,11 @@ type TemplateMessage struct {
 	Language      string
 	Components    any
 	OperationID   string
+	// MarketingMessages sends a marketing template through Meta's Marketing
+	// Messages API instead of /messages. ProductPolicy is "CLOUD_API_FALLBACK"
+	// (Meta's default) or "STRICT".
+	MarketingMessages bool
+	ProductPolicy     string
 }
 
 // LocationMessage is a transport-neutral location send.
@@ -359,4 +364,62 @@ type FlowMessage struct {
 	FlowMessageVersion string
 	ReplyTo            string
 	OperationID        string
+}
+
+// CarouselMessage is an interactive media carousel: 2 to 10 swipeable cards.
+type CarouselMessage struct {
+	To            string
+	Recipient     string
+	RecipientType string
+	Body          string
+	Cards         []CarouselCard
+	ReplyTo       string
+	OperationID   string
+}
+
+// CarouselCard is one card. It has an image or a video, and either one URL
+// button or quick-reply buttons.
+type CarouselCard struct {
+	ImageURL     string
+	VideoURL     string
+	Body         string
+	URLButton    *InteractiveButton
+	QuickReplies []InteractiveButton
+}
+
+// LocationRequestMessage asks the recipient to share their location.
+type LocationRequestMessage struct {
+	To            string
+	Recipient     string
+	RecipientType string
+	Body          string
+	ReplyTo       string
+	OperationID   string
+}
+
+// CallButtonMessage carries a button that starts a WhatsApp call to the business.
+type CallButtonMessage struct {
+	To            string
+	Recipient     string
+	RecipientType string
+	Body          string
+	DisplayText   string
+	TTLMinutes    int
+	Payload       string
+	ReplyTo       string
+	OperationID   string
+}
+
+// AddressMessage asks the recipient for a delivery address (India only).
+type AddressMessage struct {
+	To               string
+	Recipient        string
+	RecipientType    string
+	Body             string
+	Country          string
+	Values           map[string]any
+	SavedAddresses   []map[string]any
+	ValidationErrors map[string]string
+	ReplyTo          string
+	OperationID      string
 }

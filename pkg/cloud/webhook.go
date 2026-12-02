@@ -62,11 +62,15 @@ type webhookContact struct {
 }
 
 type inboundMessage struct {
-	From       string `json:"from"`
-	FromUserID string `json:"from_user_id"`
-	ID         string `json:"id"`
-	Timestamp  string `json:"timestamp"`
-	Type       string `json:"type"`
+	From             string `json:"from"`
+	FromUserID       string `json:"from_user_id"`
+	FromParentUserID string `json:"from_parent_user_id"`
+	// GroupID is set when the message was sent in a Groups API group; From and
+	// FromUserID are then the participant who wrote it.
+	GroupID   string `json:"group_id"`
+	ID        string `json:"id"`
+	Timestamp string `json:"timestamp"`
+	Type      string `json:"type"`
 
 	Text *struct {
 		Body string `json:"body"`
@@ -94,6 +98,12 @@ type inboundMessage struct {
 			ID    string `json:"id"`
 			Title string `json:"title"`
 		} `json:"list_reply"`
+		// NfmReply is the answer to an address message or a Flow.
+		NfmReply *struct {
+			Name         string `json:"name"`
+			Body         string `json:"body"`
+			ResponseJSON string `json:"response_json"`
+		} `json:"nfm_reply"`
 	} `json:"interactive"`
 	Location *struct {
 		Latitude  float64 `json:"latitude"`
@@ -135,12 +145,33 @@ type mediaObject struct {
 }
 
 type inboundStatus struct {
-	ID              string         `json:"id"`
-	Status          string         `json:"status"`
-	Timestamp       string         `json:"timestamp"`
-	RecipientID     string         `json:"recipient_id"`
-	RecipientUserID string         `json:"recipient_user_id"`
-	Errors          []webhookError `json:"errors"`
+	ID                    string `json:"id"`
+	Status                string `json:"status"`
+	Timestamp             string `json:"timestamp"`
+	RecipientID           string `json:"recipient_id"`
+	RecipientUserID       string `json:"recipient_user_id"`
+	RecipientParentUserID string `json:"recipient_parent_user_id"`
+	// RecipientType is "group" for a group send; RecipientID is then the group
+	// and RecipientParticipantID the member the status is about.
+	RecipientType          string          `json:"recipient_type"`
+	RecipientParticipantID string          `json:"recipient_participant_id"`
+	BizOpaqueCallbackData  string          `json:"biz_opaque_callback_data"`
+	Pricing                json.RawMessage `json:"pricing"`
+	Conversation           json.RawMessage `json:"conversation"`
+	Errors                 []webhookError  `json:"errors"`
+
+	// raw is the status object as Meta sent it.
+	raw json.RawMessage
+}
+
+// UnmarshalJSON keeps the raw status next to the parsed fields.
+func (st *inboundStatus) UnmarshalJSON(b []byte) error {
+	type plain inboundStatus
+	if err := json.Unmarshal(b, (*plain)(st)); err != nil {
+		return err
+	}
+	st.raw = append(json.RawMessage(nil), b...)
+	return nil
 }
 
 type webhookError struct {
@@ -233,9 +264,15 @@ func (s *Service) processChange(entry webhookEntry, change webhookChange) (err e
 		"template_category_update", "message_template_components_update",
 		"phone_number_quality_update", "account_alerts", "account_review_update",
 		"business_capability_update", "security", "business_username_updates",
-		"user_preferences", "payment_configuration_update", "partner_solutions",
-		"history", "smb_message_echoes", "calls":
+		"user_preferences", "payment_configuration_update", "partner_solutions", "calls":
 		return s.processAccountChange(entry, change)
+	case "smb_message_echoes", "history", "smb_app_state_sync":
+		// Coexistence: still stored and published as an account event, then
+		// turned into messages and contacts (see coexistence.go).
+		if err := s.processAccountChange(entry, change); err != nil {
+			return err
+		}
+		return s.processCoexistence(change)
 	default:
 		// Unknown fields are acknowledged, never retried forever. Persist the
 		// raw value when it belongs to a WABA we know so operators can inspect
@@ -281,15 +318,21 @@ func (s *Service) processInboundMessage(inst *instance_model.Instance, creds *cl
 	}()
 
 	ts := parseCloudTimestamp(msg.Timestamp)
-	chatJID := phoneJID(msg.From)
-	if chatJID == "" {
-		chatJID = contactID
+	senderJID := phoneJID(msg.From)
+	if senderJID == "" {
+		senderJID = contactID
+	}
+	// A group message belongs to the group's chat, not to a 1:1 chat with the
+	// participant who wrote it.
+	chatJID := senderJID
+	if msg.GroupID != "" {
+		chatJID = msg.GroupID
 	}
 	messageType, text, media := inboundContent(msg)
 	row := message_model.Message{
 		MessageID: msg.ID, InstanceId: inst.Id,
 		Timestamp: ts.Format("2006-01-02 15:04:05"), Status: "Received",
-		Source: sourceFor(msg.From, contactID), ChatJid: chatJID, SenderJid: chatJID,
+		Source: sourceFor(msg.From, contactID), ChatJid: chatJID, SenderJid: senderJID,
 		MessageType: messageType, TextContent: text, IsFromMe: false, Channel: "cloud",
 		ContactID: contactID, SenderUserID: msg.FromUserID,
 	}
@@ -303,12 +346,16 @@ func (s *Service) processInboundMessage(inst *instance_model.Instance, creds *cl
 			return err
 		}
 	}
-	expires := ts.Add(s.windowDuration())
-	if err := s.repo.UpsertWindow(&cloud_model.ChatWindow{
-		InstanceID: inst.Id, ContactID: contactID, ChatJID: chatJID,
-		LastInboundAt: ts, ExpiresAt: expires, LastMessageID: msg.ID,
-	}); err != nil {
-		return err
+	// The 24-hour window is per person. A group message must not open one for
+	// the participant: that would allow free-form 1:1 messages Meta rejects.
+	if msg.GroupID == "" {
+		expires := ts.Add(s.windowDuration())
+		if err := s.repo.UpsertWindow(&cloud_model.ChatWindow{
+			InstanceID: inst.Id, ContactID: contactID, ChatJID: chatJID,
+			LastInboundAt: ts, ExpiresAt: expires, LastMessageID: msg.ID,
+		}); err != nil {
+			return err
+		}
 	}
 	if media != nil && media.ID != "" {
 		if err := s.repo.CreateMediaJob(&cloud_model.MediaJob{
@@ -320,7 +367,8 @@ func (s *Service) processInboundMessage(inst *instance_model.Instance, creds *cl
 		}
 	}
 	s.publishMessage(inst, value, msg, contactID, contact, ts, messageType, text, media)
-	if s.typebot != nil && text != "" {
+	// Typebot conversations are 1:1; a bot answering in a group is not wanted.
+	if s.typebot != nil && text != "" && msg.GroupID == "" {
 		go s.typebot.ProcessMessage(inst, chatJID, contact.Profile.Name, text, false)
 	}
 	s.markWebhook(inst.Id)
@@ -617,11 +665,19 @@ func (s *Service) windowDuration() time.Duration {
 	return time.Duration(hours) * time.Hour
 }
 
+// contactFrom picks the contacts[] entry for this message's sender. A webhook
+// can batch several messages (and a group message names its participant), so
+// the first entry is only the fallback.
 func (s *Service) contactFrom(value messageValue, msg inboundMessage) webhookContact {
+	for _, c := range value.Contacts {
+		if (msg.FromUserID != "" && c.UserID == msg.FromUserID) || (msg.From != "" && c.WAID == msg.From) {
+			return c
+		}
+	}
 	if len(value.Contacts) > 0 {
 		return value.Contacts[0]
 	}
-	return webhookContact{WAID: msg.From, UserID: msg.FromUserID}
+	return webhookContact{WAID: msg.From, UserID: msg.FromUserID, ParentUserID: msg.FromParentUserID}
 }
 
 func (s *Service) resolveContact(instanceID string, c webhookContact, from, fromUserID string) (string, error) {
@@ -686,6 +742,9 @@ func inboundContent(msg inboundMessage) (string, string, *mediaObject) {
 		}
 	case "interactive":
 		if msg.Interactive != nil {
+			if r := msg.Interactive.NfmReply; r != nil {
+				return "nfm_reply", r.Body, nil
+			}
 			if msg.Interactive.ButtonReply != nil {
 				return "interactive_reply", msg.Interactive.ButtonReply.Title, nil
 			}

@@ -21,8 +21,14 @@ func (a fixedAuth) Auth(c *gin.Context)      { c.Set("instance", a.instance) }
 func (a fixedAuth) AuthAdmin(c *gin.Context) { c.Set("instance", a.instance) }
 
 // Routes under the guarded groups that Cloud instances may use: stored history
-// and media come from the database, and react/markread are routed to Cloud.
+// and media come from the database; react/markread and the block list and
+// profile routes are routed to Cloud.
 var cloudAllowed = map[string]bool{
+	"POST /user/block":                   true,
+	"POST /user/unblock":                 true,
+	"GET /user/blocklist":                true,
+	"POST /user/profileStatus":           true,
+	"POST /user/profilePicture":          true,
 	"POST /message/react":                true,
 	"POST /message/markread":             true,
 	"GET /chat/history":                  true,

@@ -3,6 +3,8 @@ package user_handler
 import (
 	"context"
 	"errors"
+	"github.com/felipeestevanatto/wamux/pkg/channel"
+	"github.com/felipeestevanatto/wamux/pkg/cloud/httperr"
 	"net/http"
 
 	docmodels "github.com/felipeestevanatto/wamux/pkg/docmodels"
@@ -368,7 +370,9 @@ func (u *userHandler) BlockContact(ctx *gin.Context) {
 
 	resp, err := u.userService.BlockContact(data, instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 
@@ -414,7 +418,9 @@ func (u *userHandler) UnblockContact(ctx *gin.Context) {
 
 	resp, err := u.userService.UnlockContact(data, instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 
@@ -439,14 +445,17 @@ func (u *userHandler) GetBlockList(ctx *gin.Context) {
 		return
 	}
 
-	if !instance.IsPaired() {
+	// A Cloud number has no WhatsApp Web pairing; its block list comes from Meta.
+	if !instance.IsPaired() && channel.Normalize(instance.Integration) != channel.KindCloud {
 		ctx.JSON(http.StatusConflict, gin.H{"error": "instance is not paired with WhatsApp"})
 		return
 	}
 
 	resp, err := u.userService.GetBlockList(instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 
@@ -487,7 +496,9 @@ func (u *userHandler) SetProfilePicture(ctx *gin.Context) {
 
 	resp, err := u.userService.SetProfilePicture(data, instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 
@@ -583,7 +594,9 @@ func (u *userHandler) SetProfileStatus(ctx *gin.Context) {
 
 	resp, err := u.userService.SetProfileStatus(data, instance)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		if !httperr.Write(ctx, err) {
+			ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		}
 		return
 	}
 

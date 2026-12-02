@@ -15,9 +15,13 @@ func (s *Service) publishMessage(inst *instance_model.Instance, value messageVal
 	if s.events == nil || inst == nil {
 		return
 	}
-	chatJID := phoneJID(msg.From)
-	if chatJID == "" {
-		chatJID = contactID
+	senderJID := phoneJID(msg.From)
+	if senderJID == "" {
+		senderJID = contactID
+	}
+	chatJID := senderJID
+	if msg.GroupID != "" {
+		chatJID = msg.GroupID
 	}
 	body := map[string]any{"conversation": text}
 	if media != nil {
@@ -35,21 +39,32 @@ func (s *Service) publishMessage(inst *instance_model.Instance, value messageVal
 			"name": loc.Name, "address": loc.Address,
 		}
 	}
+	key := map[string]any{"remoteJid": chatJID, "fromMe": false, "id": msg.ID}
+	if msg.GroupID != "" {
+		key["participant"] = senderJID
+	}
 	data := map[string]any{
-		"key":      map[string]any{"remoteJid": chatJID, "fromMe": false, "id": msg.ID},
+		"key":      key,
 		"pushName": contact.Profile.Name, "message": body, "messageType": messageType,
 		"messageTimestamp": ts.Unix(), "source": sourceFor(msg.From, contactID),
-		"contactId": contactID, "bsuid": msg.FromUserID, "parentBsuid": contact.ParentUserID,
-		"username": contact.Profile.Username, "waId": msg.From,
+		"contactId": contactID, "bsuid": msg.FromUserID,
+		"parentBsuid": firstNonEmpty(contact.ParentUserID, msg.FromParentUserID),
+		"username":    contact.Profile.Username, "waId": msg.From,
 
 		// The same keys a whatsmeow Message event has, so one parser can read
 		// both channels: data.Info.Chat/ID/PushName and data.Message.
 		"Info": map[string]any{
-			"Chat": chatJID, "Sender": chatJID, "ID": msg.ID, "IsFromMe": false,
-			"IsGroup": false, "PushName": contact.Profile.Name,
+			"Chat": chatJID, "Sender": senderJID, "ID": msg.ID, "IsFromMe": false,
+			"IsGroup": msg.GroupID != "", "PushName": contact.Profile.Name,
 			"Timestamp": ts.UTC().Format(time.RFC3339), "Type": whatsmeowInfoType(media),
 		},
 		"Message": body,
+	}
+	if msg.GroupID != "" {
+		data["groupId"] = msg.GroupID
+	}
+	if r := nfmReply(msg); r != nil {
+		data["nfmReply"] = r
 	}
 	if ctx := msg.Context; ctx != nil && ctx.ID != "" {
 		data["quoted"] = map[string]any{"stanzaID": ctx.ID, "participant": phoneJID(ctx.From)}
@@ -72,6 +87,21 @@ func (s *Service) publishMessage(inst *instance_model.Instance, value messageVal
 	if reply != nil {
 		s.publishButtonClick(inst, msg, chatJID, contact, ts, reply)
 	}
+}
+
+// nfmReply is the answer to an address message or a Flow, with response_json
+// decoded when it is valid JSON.
+func nfmReply(msg inboundMessage) map[string]any {
+	if msg.Interactive == nil || msg.Interactive.NfmReply == nil {
+		return nil
+	}
+	r := msg.Interactive.NfmReply
+	out := map[string]any{"name": r.Name, "body": r.Body, "responseJson": r.ResponseJSON}
+	var parsed any
+	if json.Unmarshal([]byte(r.ResponseJSON), &parsed) == nil {
+		out["response"] = parsed
+	}
+	return out
 }
 
 // whatsmeowInfoType is MessageInfo.Type as whatsmeow sets it: "media" or "text".
@@ -119,7 +149,10 @@ func (s *Service) publishReceipt(inst *instance_model.Instance, status inboundSt
 		return
 	}
 	chatJID := ""
-	if strings.TrimSpace(status.RecipientID) != "" {
+	switch {
+	case strings.EqualFold(status.RecipientType, "group"):
+		chatJID = status.RecipientID
+	case strings.TrimSpace(status.RecipientID) != "":
 		chatJID = phoneJID(status.RecipientID)
 	}
 	if chatJID == "" {
@@ -136,6 +169,29 @@ func (s *Service) publishReceipt(inst *instance_model.Instance, status inboundSt
 	// The same keys a whatsmeow Receipt event has. whatsmeow names a delivery
 	// receipt "" and a read receipt "read"; other Cloud statuses keep only
 	// status above.
+	if status.RecipientParentUserID != "" {
+		data["recipientParentUserId"] = status.RecipientParentUserID
+	}
+	if strings.EqualFold(status.RecipientType, "group") {
+		data["recipientType"] = "group"
+		data["groupId"] = status.RecipientID
+		data["participant"] = status.RecipientParticipantID
+	}
+	// Billing and tracking: what Meta charged (or that it was free), and the
+	// biz_opaque_callback_data echoed from the send.
+	if len(status.Pricing) > 0 {
+		data["pricing"] = status.Pricing
+	}
+	if len(status.Conversation) > 0 {
+		data["conversation"] = status.Conversation
+	}
+	if status.BizOpaqueCallbackData != "" {
+		data["bizOpaqueCallbackData"] = status.BizOpaqueCallbackData
+	}
+	if len(status.raw) > 0 {
+		data["cloudStatus"] = status.raw
+	}
+
 	data["Chat"] = chatJID
 	data["MessageIDs"] = []string{status.ID}
 	data["IsFromMe"] = true

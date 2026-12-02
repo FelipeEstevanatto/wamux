@@ -662,7 +662,18 @@ func (s *Service) SendTemplate(ctx context.Context, instance *instance_model.Ins
 	}
 	addTarget(payload, to, recipient)
 	addOperation(payload, msg.OperationID)
-	resp, err := s.sendPayload(ctx, token, c.PhoneNumberID, payload)
+	send := s.client.SendMessage
+	if msg.MarketingMessages {
+		switch policy := strings.ToUpper(strings.TrimSpace(msg.ProductPolicy)); policy {
+		case "":
+		case "CLOUD_API_FALLBACK", "STRICT":
+			payload["product_policy"] = policy
+		default:
+			return channel.Result{}, &APIError{Status: http.StatusBadRequest, Code: "invalid_request", Message: "productPolicy must be CLOUD_API_FALLBACK or STRICT"}
+		}
+		send = s.client.SendMarketingMessage
+	}
+	resp, err := s.sendVia(ctx, token, c.PhoneNumberID, payload, send)
 	if err != nil {
 		return channel.Result{}, s.sendError(err)
 	}
@@ -910,12 +921,16 @@ func (s *Service) SendReaction(ctx context.Context, instance *instance_model.Ins
 // the Graph status. It deliberately does not retry POSTs: a duplicate customer
 // message is worse than an explicit unknown-outcome error.
 func (s *Service) sendPayload(ctx context.Context, token, phoneNumberID string, payload any) (SendResponse, error) {
+	return s.sendVia(ctx, token, phoneNumberID, payload, s.client.SendMessage)
+}
+
+func (s *Service) sendVia(ctx context.Context, token, phoneNumberID string, payload any, send func(context.Context, string, string, any) (SendResponse, error)) (SendResponse, error) {
 	if s.phoneLimiter != nil {
 		if err := s.phoneLimiter.Wait(ctx, phoneNumberID); err != nil {
 			return SendResponse{}, err
 		}
 	}
-	resp, err := s.client.SendMessage(ctx, token, phoneNumberID, payload)
+	resp, err := send(ctx, token, phoneNumberID, payload)
 	if s.phoneLimiter != nil {
 		status := 0
 		if err != nil {

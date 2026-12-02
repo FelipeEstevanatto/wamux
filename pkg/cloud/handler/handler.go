@@ -5,6 +5,7 @@ package handler
 
 import (
 	"errors"
+	user_service "github.com/felipeestevanatto/wamux/pkg/user/service"
 	"io"
 	"net/http"
 	"strconv"
@@ -686,7 +687,17 @@ func (h *Handler) StartEmbeddedSignup(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
 		return
 	}
-	start, err := h.svc.StartEmbeddedSignup(inst)
+	var opts cloud_service.EmbeddedOptions
+	if c.Request.ContentLength > 0 {
+		if err := c.ShouldBindJSON(&opts); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+	}
+	if c.Query("coexistence") == "true" {
+		opts.Coexistence = true
+	}
+	start, err := h.svc.StartEmbeddedSignupWith(inst, opts)
 	if err != nil {
 		writeError(c, err)
 		return
@@ -769,4 +780,111 @@ func (h *Handler) ListBusinessWABAs(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": items})
+}
+
+// RequestCoexistenceSync asks Meta for the WhatsApp Business app's contacts
+// and/or history on a coexistence number. Body: {"types":["contacts","history"]}
+// (both when omitted).
+func (h *Handler) RequestCoexistenceSync(c *gin.Context) {
+	inst, ok := c.MustGet("instance").(*instance_model.Instance)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
+		return
+	}
+	var in struct {
+		Types []string `json:"types"`
+	}
+	if c.Request.ContentLength > 0 {
+		if err := c.ShouldBindJSON(&in); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+	}
+	out, err := h.svc.RequestCoexistenceSync(c.Request.Context(), inst, in.Types)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": out})
+}
+
+func (h *Handler) instance(c *gin.Context) (*instance_model.Instance, bool) {
+	inst, ok := c.MustGet("instance").(*instance_model.Instance)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "instance not found"})
+	}
+	return inst, ok
+}
+
+// GetBusinessProfile returns the number's public business profile.
+func (h *Handler) GetBusinessProfile(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	profile, err := h.svc.GetBusinessProfile(c.Request.Context(), inst)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": profile})
+}
+
+// UpdateBusinessProfile changes the fields present in the body: about, address,
+// description, email, websites (at most 2) and vertical.
+func (h *Handler) UpdateBusinessProfile(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	var in cloud_service.BusinessProfile
+	if err := c.ShouldBindJSON(&in); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.svc.UpdateBusinessProfile(c.Request.Context(), inst, in); err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "success"})
+}
+
+// SetBusinessProfilePicture sets the profile picture from {"image": "<url>"}
+// (JPEG or PNG).
+func (h *Handler) SetBusinessProfilePicture(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	var in struct {
+		Image string `json:"image"`
+	}
+	if err := c.ShouldBindJSON(&in); err != nil || in.Image == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "image is required"})
+		return
+	}
+	data, err := user_service.FetchProfilePicture(in.Image)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	if err := h.svc.SetBusinessProfilePicture(c.Request.Context(), inst, data); err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "success"})
+}
+
+// MarketingMessagesStatus reports the WABA's Marketing Messages API onboarding.
+func (h *Handler) MarketingMessagesStatus(c *gin.Context) {
+	inst, ok := h.instance(c)
+	if !ok {
+		return
+	}
+	status, err := h.svc.MarketingMessagesStatus(c.Request.Context(), inst)
+	if err != nil {
+		writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": status})
 }
