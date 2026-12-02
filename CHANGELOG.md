@@ -36,6 +36,29 @@
 - Icons and small helpers no longer ride in the shared startup vendor chunk, so
   each page ships only the icons it uses (about 5 kB gzipped less at startup).
 
+### 📦 Dependencies
+- Upgraded `go.mau.fi/whatsmeow` from 2026-11-16 (`19d61352436f`) to 2026-11-30
+  (`189ca997a8a8`). What changes for WaMux:
+  - **Group-mention, spoiler and audio-sticker messages are unwrapped.** They used
+    to reach the webhook and history wrapped (`groupMentionedMessage.message`,
+    `spoilerMessage.message`, `audioStickerMessage.message`), so history stored
+    them as `unknown` with no text, Typebot never saw their text and audio
+    stickers were not downloaded. Now `data.Message` holds the inner message
+    (for example `conversation`), like any other message. **Integrations that
+    read the wrapped shape must read the inner fields instead.**
+  - `Message` webhooks gain three flags: `IsAudioSticker`, `IsGroupMentioned`,
+    `IsSpoiler`.
+  - Unencrypted media (encrypted hash equal to the plain hash) downloads
+    instead of failing, and a hash or MAC mismatch fails at once instead of
+    retrying every media host.
+  - Event messages are sent with the `event` type and metadata the official
+    apps use, instead of as text.
+  - `REREQUEST_FROM_PHONE=false` (the default) is now fully honoured: the phone
+    is no longer asked to resend some undecryptable messages anyway, and
+    messages the sender dropped are never re-requested.
+  - Undecryptable messages in the Meta AI side chat are ignored quietly instead
+    of raising `UndecryptableMessage`.
+
 ### 🧹 Cleanup
 - Removed the unreferenced upstream brand/donation images under `public/images/`
   and the manager's legacy upstream `localStorage` cleanup. The manager bundle
