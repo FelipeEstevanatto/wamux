@@ -72,6 +72,29 @@ Subscribe to the `messages` field (and template/account fields you need).
 WaMux verifies `X-Hub-Signature-256` with the Meta app secret; the verify token
 is only used for Meta's GET challenge.
 
+### Events WaMux sends you
+
+A Cloud `Message` event keeps its original keys (`data.key`, `data.message`,
+`data.messageTimestamp`, `data.contactId`, `data.bsuid`...) and also carries the
+keys a WhatsApp Web (`WHATSAPP-BAILEYS`) event has, so one parser reads both:
+
+| Key | Content |
+|---|---|
+| `data.Info` | `Chat`, `Sender`, `ID`, `IsFromMe`, `IsGroup`, `PushName`, `Timestamp`, `Type` |
+| `data.Message` | Same object as `data.message`; a location also has `locationMessage` with `degreesLatitude`/`degreesLongitude` |
+| `data.quoted`, `data.isQuoted` | The message a reply points at (`quoted.stanzaID`) |
+| `data.isForwarded` | Present on a forwarded message |
+| `data.reply` | A tapped button, list row or template quick reply: `type`, `id`, `title` |
+| `data.cloudMessage` | The message object exactly as Meta sent it, for types WaMux does not model (contacts, order, system, Flow replies, referral) |
+
+A tapped button or list row also emits a `ButtonClick` event with the same
+fields as on WhatsApp Web (`buttonId`, `buttonText`, `type`, `phone`, `jid`,
+`messageId`...). `type` is `buttons_response`, `list_response` or
+`template_button_reply`.
+
+A `Receipt` keeps `data.status` and adds `data.Chat`, `data.MessageIDs` and
+`data.Type` (`""` for delivered, `read` for read, as on WhatsApp Web).
+
 ## Sending
 
 Existing send routes work for phone-number recipients:
@@ -313,6 +336,22 @@ DELETE /template/:name/:language
 
 Template status, quality, category and rejection reasons are Meta-owned. WaMux
 caches them for the manager and does not bypass Meta approval.
+
+## Routes on a Cloud instance
+
+The `/send/*` routes, `/message/react` (an empty emoji or `"remove"` removes
+the reaction) and `/message/markread` go through the Cloud API. Stored history,
+chats, contacts and media (`/chat/history`, `/chat/chats`, `/chat/read`,
+`/chat/contacts`, `/chat/senders`, `/chat/media/*`) are read from the database.
+
+Every other route under `/user`, `/message`, `/chat`, `/group`, `/call`,
+`/community`, `/label`, `/unlabel` and `/newsletter` needs a WhatsApp Web
+session and returns `422 unsupported_on_channel` for a Cloud instance. Use the
+`/cloud/*` routes for the Cloud equivalents (for example `/cloud/groups` with
+`CLOUD_GROUPS=true`).
+
+`GET /instance/status` reports the channel's capabilities; Groups, Calls and
+Flows show as available once their flag is on.
 
 ## Unsupported / deferred
 

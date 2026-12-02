@@ -408,12 +408,23 @@ func (s *Service) statusFrom(c *cloud_model.Credentials) *CloudStatus {
 	if s.cfg != nil && s.cfg.CloudAPIWindowHours > 0 {
 		hours = s.cfg.CloudAPIWindowHours
 	}
-	caps := channel.CapabilitiesFor(channel.KindCloud)
+	var features channel.CloudFeatures
+	if s.cfg != nil {
+		features = channel.CloudFeatures{
+			Groups: s.cfg.CloudGroupsEnabled, Calls: s.cfg.CloudCallingEnabled, Flows: s.cfg.CloudFlowsEnabled,
+		}
+	}
+	caps := channel.CapabilitiesFor(channel.KindCloud).WithCloudFeatures(features)
 	notes := map[string]string{}
-	for _, name := range []string{"groups", "calls", "flows", "history"} {
-		if note := channel.CapabilityNote(channel.KindCloud, name); note != "" {
+	for name, on := range map[string]bool{"groups": caps.Groups, "flows": caps.Flows, "history": caps.History} {
+		if note := channel.CapabilityNote(channel.KindCloud, name); !on && note != "" {
 			notes[name] = note
 		}
+	}
+	if caps.Calls {
+		notes["calls"] = "Call control only; call media needs your own TURN/SFU"
+	} else {
+		notes["calls"] = channel.CapabilityNote(channel.KindCloud, "calls")
 	}
 	var lastWebhook *time.Time
 	s.lastWebhookMu.RLock()

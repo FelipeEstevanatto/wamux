@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"github.com/felipeestevanatto/wamux/pkg/channel"
 	json "github.com/felipeestevanatto/wamux/pkg/jsonx"
 	"github.com/felipeestevanatto/wamux/pkg/killswitch"
 	"github.com/felipeestevanatto/wamux/pkg/safemap"
@@ -1278,6 +1279,10 @@ func (w whatsmeowService) replaceKillSwitch(instanceID string) *killswitch.Switc
 }
 
 func (w whatsmeowService) StartClient(cd *ClientData) {
+	if cd != nil && cd.Instance != nil && channel.Normalize(cd.Instance.Integration) == channel.KindCloud {
+		w.loggerWrapper.GetLogger(cd.Instance.Id).LogWarn("[%s] Not starting a WhatsApp Web client for a Cloud API instance", cd.Instance.Id)
+		return
+	}
 
 	w.loggerWrapper.GetLogger(cd.Instance.Id).LogInfo("Starting websocket connection to Whatsapp for user '%s'", cd.Instance.Id)
 
@@ -4317,6 +4322,12 @@ func (w whatsmeowService) StartInstance(instanceId string) error {
 	instance, err := w.instanceRepository.GetInstanceByID(instanceId)
 	if err != nil {
 		return err
+	}
+	// A Cloud API instance has no WhatsApp Web session. Starting one would pair a
+	// new device for it; the callers that reach here on a Cloud instance get the
+	// same error the routes give.
+	if channel.Normalize(instance.Integration) == channel.KindCloud {
+		return &channel.UnsupportedError{Channel: channel.KindCloud, Op: "whatsapp-web session"}
 	}
 
 	if instance.Proxy == "" && w.config.ProxyHost != "" && w.config.ProxyPort != "" && w.config.ProxyUsername != "" && w.config.ProxyPassword != "" {

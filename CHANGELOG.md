@@ -36,6 +36,29 @@
 - Icons and small helpers no longer ride in the shared startup vendor chunk, so
   each page ships only the icons it uses (about 5 kB gzipped less at startup).
 
+### 🐛 Fixes (Cloud API)
+- **A Cloud (`WHATSAPP-BUSINESS`) instance no longer gets a WhatsApp Web
+  session.** Routes that need WhatsApp Web (`/user/*`, `/group/*`, most of
+  `/message/*` and `/chat/*`, `/label/*`, `/newsletter/*`, `/community/*`,
+  `/call/*`) reached a service that, finding no client, started one: that paired
+  a new device for the Cloud instance, could write the global proxy into its
+  row, and failed after two seconds with "no active session found". They now
+  return `422 unsupported_on_channel`, and `StartInstance`/`StartClient` refuse a
+  Cloud instance outright.
+- `/message/react` and `/message/markread` work on Cloud instances (they were
+  advertised but went to WhatsApp Web).
+- The Cloud capability report shows Groups, Calls and Flows as available when
+  `CLOUD_GROUPS`/`CLOUD_CALLING`/`CLOUD_FLOWS` is on, instead of always "not
+  implemented".
+- Cloud webhooks carry what was parsed but dropped, without removing any key:
+  button/list reply ids in `data.reply` plus a `ButtonClick` event, location
+  coordinates, the replied-to message, the raw Meta message (`data.cloudMessage`)
+  for contacts/orders/Flow replies, and the WhatsApp Web keys (`data.Info`,
+  `data.Message`; `Chat`/`MessageIDs`/`Type` on receipts) so one parser reads
+  both channels.
+- Cloud events are handed to the global AMQP/NATS queues only when one is
+  enabled, like WhatsApp Web events.
+
 ### 📦 Dependencies
 - Upgraded `go.mau.fi/whatsmeow` from 2026-11-16 (`19d61352436f`) to 2026-11-30
   (`189ca997a8a8`). What changes for WaMux:

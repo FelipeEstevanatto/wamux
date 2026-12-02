@@ -101,6 +101,27 @@ type inboundMessage struct {
 		Name      string  `json:"name"`
 		Address   string  `json:"address"`
 	} `json:"location"`
+	// Context is set on a reply, a forward and a reply to a product.
+	Context *struct {
+		From      string `json:"from"`
+		ID        string `json:"id"`
+		Forwarded bool   `json:"forwarded"`
+	} `json:"context"`
+
+	// raw is the message object exactly as Meta sent it, forwarded to
+	// integrations so types WaMux does not model (contacts, order, system,
+	// nfm_reply, referral...) are not lost.
+	raw json.RawMessage
+}
+
+// UnmarshalJSON keeps the raw message next to the parsed fields.
+func (m *inboundMessage) UnmarshalJSON(b []byte) error {
+	type plain inboundMessage
+	if err := json.Unmarshal(b, (*plain)(m)); err != nil {
+		return err
+	}
+	m.raw = append(json.RawMessage(nil), b...)
+	return nil
 }
 
 type mediaObject struct {

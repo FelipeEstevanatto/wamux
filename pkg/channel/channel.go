@@ -68,8 +68,9 @@ func CapabilitiesFor(kind Kind) Capabilities {
 			Reactions:       true,
 			BSUID:           true,
 			TypingIndicator: true,
-			// Cloud supports Groups, Calling and Flows, but this release does
-			// not implement them. They stay false so the manager hides them.
+			// Groups, Calling and Flows are opt-in programs (CLOUD_GROUPS,
+			// CLOUD_CALLING, CLOUD_FLOWS): false here, and WithCloudFeatures
+			// turns on the ones the deployment enabled.
 			Groups:      false,
 			Calls:       false,
 			Flows:       false,
@@ -90,6 +91,19 @@ func CapabilitiesFor(kind Kind) Capabilities {
 	}
 }
 
+// CloudFeatures are the Cloud programs a deployment opted into.
+type CloudFeatures struct {
+	Groups, Calls, Flows bool
+}
+
+// WithCloudFeatures turns on the opt-in Cloud capabilities that are enabled.
+func (c Capabilities) WithCloudFeatures(f CloudFeatures) Capabilities {
+	c.Groups = c.Groups || f.Groups
+	c.Calls = c.Calls || f.Calls
+	c.Flows = c.Flows || f.Flows
+	return c
+}
+
 // CapabilityNote explains a false capability when the transport actually
 // supports the feature but WaMux has deferred it.
 func CapabilityNote(kind Kind, name string) string {
@@ -98,11 +112,11 @@ func CapabilityNote(kind Kind, name string) string {
 	}
 	switch name {
 	case "groups":
-		return "Cloud Groups API exists for Official Business Accounts; not implemented in WaMux"
+		return "Opt-in: set CLOUD_GROUPS=true (Official Business Accounts only)"
 	case "calls":
-		return "Cloud Calling API exists; not implemented in WaMux"
+		return "Opt-in: set CLOUD_CALLING=true; call media needs your own TURN/SFU"
 	case "flows":
-		return "Cloud Flows exist; not implemented in WaMux"
+		return "Opt-in: set CLOUD_FLOWS=true"
 	case "history":
 		return "No general history API; the SMB history webhook is separate"
 	}

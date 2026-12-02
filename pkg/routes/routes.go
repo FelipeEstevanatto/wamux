@@ -365,6 +365,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/user")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.POST("/info", r.jidValidationMiddleware.ValidateNumberField(), r.userHandler.GetUser)
 			routes.POST("/check", r.jidValidationMiddleware.ValidateNumberFieldWithFormatJid(), r.userHandler.CheckUser)
@@ -386,32 +387,36 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/message")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		// react and markread also serve Cloud instances (the handler routes them);
+		// the rest need WhatsApp Web.
 		{
 			routes.POST("/react", r.jidValidationMiddleware.ValidateJIDFields("number"), r.messageHandler.React)
-			routes.POST("/presence", r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.ChatPresence)
-			routes.POST("/subscribe", r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.SubscribePresence)
+			routes.POST("/presence", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.ChatPresence)
+			routes.POST("/subscribe", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.SubscribePresence)
 			routes.POST("/markread", r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.MarkRead)
-			routes.POST("/markplayed", r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.MarkPlayed)
-			routes.POST("/downloadmedia", r.messageHandler.DownloadMedia)
-			routes.POST("/status", r.messageHandler.GetMessageStatus)
-			routes.POST("/delete", r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.DeleteMessageEveryone)
-			routes.POST("/edit", r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.EditMessage) // TODO: edit MediaMessage too
+			routes.POST("/markplayed", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.MarkPlayed)
+			routes.POST("/downloadmedia", whatsAppWebOnly(), r.messageHandler.DownloadMedia)
+			routes.POST("/status", whatsAppWebOnly(), r.messageHandler.GetMessageStatus)
+			routes.POST("/delete", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.DeleteMessageEveryone)
+			routes.POST("/edit", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.messageHandler.EditMessage) // TODO: edit MediaMessage too
 		}
 	}
 	routes = eng.Group("/chat")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		// Stored history, chats, contacts and media are read from the database
+		// and work for Cloud instances; the chat actions need WhatsApp Web.
 		{
-			routes.POST("/pin", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatPin)
-			routes.POST("/unpin", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatUnpin)
-			routes.POST("/archive", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatArchive)
-			routes.POST("/unarchive", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatUnarchive)
-			routes.POST("/markunread", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatMarkUnread)
-			routes.POST("/mute", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatMute)
-			routes.POST("/unmute", r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatUnmute)
-			routes.POST("/ephemeral", r.chatHandler.SetEphemeralExpiration)
-			routes.POST("/history-sync", r.chatHandler.HistorySyncRequest)
-			routes.POST("/lidMapping", r.chatHandler.LidMapping)
+			routes.POST("/pin", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatPin)
+			routes.POST("/unpin", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatUnpin)
+			routes.POST("/archive", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatArchive)
+			routes.POST("/unarchive", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatUnarchive)
+			routes.POST("/markunread", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatMarkUnread)
+			routes.POST("/mute", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatMute)
+			routes.POST("/unmute", whatsAppWebOnly(), r.jidValidationMiddleware.ValidateNumberField(), r.chatHandler.ChatUnmute)
+			routes.POST("/ephemeral", whatsAppWebOnly(), r.chatHandler.SetEphemeralExpiration)
+			routes.POST("/history-sync", whatsAppWebOnly(), r.chatHandler.HistorySyncRequest)
+			routes.POST("/lidMapping", whatsAppWebOnly(), r.chatHandler.LidMapping)
 			// Read stored history back (requires DATABASE_SAVE_MESSAGES).
 			routes.GET("/history", r.messageHandler.GetHistory)
 			routes.GET("/history/search", r.messageHandler.SearchHistory)
@@ -428,6 +433,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/group")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.GET("/list", r.groupHandler.ListGroups)
 			routes.POST("/info", r.jidValidationMiddleware.ValidateNumberField(), r.groupHandler.GetGroupInfo)
@@ -449,6 +455,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/call")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.POST("/reject", r.jidValidationMiddleware.ValidateNumberField(), r.callHandler.RejectCall)
 		}
@@ -456,6 +463,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/community")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.POST("/create", r.communityHandler.CreateCommunity)
 			routes.POST("/add", r.jidValidationMiddleware.ValidateJIDFields("number", "communityId"), r.communityHandler.CommunityAdd)
@@ -465,6 +473,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/label")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.POST("/chat", r.jidValidationMiddleware.ValidateNumberField(), r.labelHandler.ChatLabel)
 			routes.POST("/message", r.labelHandler.MessageLabel)
@@ -475,6 +484,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/unlabel")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.POST("/chat", r.jidValidationMiddleware.ValidateNumberField(), r.labelHandler.ChatUnlabel)
 			routes.POST("/message", r.labelHandler.MessageUnlabel)
@@ -483,6 +493,7 @@ func (r *Routes) AssignRoutes(eng *gin.Engine) {
 	routes = eng.Group("/newsletter")
 	{
 		routes.Use(r.authMiddleware.Auth)
+		routes.Use(whatsAppWebOnly())
 		{
 			routes.POST("/create", r.newsletterHandler.CreateNewsletter)
 			routes.GET("/list", r.newsletterHandler.ListNewsletter)
