@@ -2,6 +2,104 @@
 
 ## Unreleased
 
+## 1.2.0 — the official Cloud API, faster events, and accurate docs
+
+Read [the release notes](.github/release-notes/1.2.0.md) first: some webhook
+payloads change shape, and migrations `0018`–`0035` run on start (`0026` indexes
+`messages`, which holds writes to it while it builds).
+
+### 🚀 The Cloud API channel
+- **WhatsApp Cloud API (WABA) channel.** Instances can select
+  `WHATSAPP-BUSINESS` with encrypted Meta credentials, BSUID/phone identity,
+  signed webhooks, phone registration, text/media/template/interactive sends,
+  the 24-hour window, template/account events and diagnostics. Disabled by
+  default with `CLOUD_API_ENABLED=false`.
+- Cloud sends never auto-retry a `POST /messages` after an ambiguous timeout;
+  the operation is surfaced as `cloud_send_outcome_unknown`.
+- **BSUID identity continuity.** `user_id_update` merges old/new BSUIDs and phone
+  identities into one canonical contact in one transaction, preserving message
+  history and the latest service window. Contact/identity/reconcile endpoints and
+  the `CloudIdentityChanged` event make repairs auditable.
+- **Cloud observability and per-phone limits.** `/metrics` now exposes Graph
+  request counts/latency, send/webhook results, signature failures, window
+  expiries, media backlog, unknown outcomes and rate-limit state. Sends are paced
+  per phone number, with a Postgres `cloud_rate_buckets` bucket shared by replicas
+  and a memory/SQLite fallback.
+- **Typed webhooks and unknown-field fallback.** Every known webhook field has a
+  typed payload or explicit account-event handler; unknown fields return `200`
+  and are stored with `event_type=unknown` instead of being dropped.
+- **`wamuxctl`.** A separate operator CLI provides doctor, status, send,
+  template, account-event, contact, raw API and coverage commands, with dry-run
+  and token redaction.
+- **Business Management and payload expansion.** Instance-scoped phone/WABA
+  assets, code registration, analytics and catalog/product operations are
+  available, along with CTA URL, product, product-list, catalog and contact-request
+  message payloads.
+- **Embedded Signup.** Server-side OAuth state, encrypted token storage, asset
+  discovery and manager selection flow (`/cloud/embedded/*`).
+- **Opt-in Groups, Calling and Flows programs.** Separate packages, routes,
+  flags, migrations and CLI commands. Calling is a control plane only; media
+  actions return an explicit 501 until a TURN/SFU service is attached.
+
+### 🚀 Cloud API additions
+- **Manager:** the Cloud API card gains a **Profile** tab (about, description,
+  address, email, websites, category, picture), a **Blocked** tab, a
+  coexistence option in Embedded Signup and a "sync contacts and history" panel
+  with the 24-hour deadline, a **Send** action on approved templates (marketing
+  templates can go through the Marketing Messages API), and the onboarding
+  status of the Marketing Messages API. The whole card is now translated
+  (Portuguese and English); it was English-only.
+- **Coexistence.** Embedded Signup can onboard a number already used with the
+  WhatsApp Business app (`{"coexistence": true}`), and `POST
+  /cloud/coexistence/sync` asks Meta for the app's contacts and history.
+  Messages sent from the phone app (`smb_message_echoes`) are stored and emitted
+  as `SendMessage` (`fromBusinessApp`), history chunks are stored and reported as
+  `HistorySync`, and the app's contacts become `Contact` events. They were only
+  raw account events before.
+- **Block list and business profile.** `/user/block`, `/user/unblock`,
+  `/user/blocklist`, `/user/profileStatus` and `/user/profilePicture` work on
+  Cloud instances; `GET/POST /cloud/profile` and `POST /cloud/profile/picture`
+  manage the whole profile.
+- **New messages:** media carousel on `/send/carousel`, and Cloud-only
+  `/send/location-request`, `/send/call-button` and `/send/address` (India).
+  Address and Flow answers arrive decoded in `data.nfmReply`.
+- **Marketing Messages API:** `/send/template` with `"marketingMessages": true`
+  (and optional `productPolicy`), plus `GET /cloud/marketing-messages/status`.
+
+### 🐛 Fixes (Cloud API)
+- **A Cloud (`WHATSAPP-BUSINESS`) instance no longer gets a WhatsApp Web
+  session.** Routes that need WhatsApp Web (`/user/*`, `/group/*`, most of
+  `/message/*` and `/chat/*`, `/label/*`, `/newsletter/*`, `/community/*`,
+  `/call/*`) reached a service that, finding no client, started one: that paired
+  a new device for the Cloud instance, could write the global proxy into its
+  row, and failed after two seconds with "no active session found". They now
+  return `422 unsupported_on_channel`, and `StartInstance`/`StartClient` refuse a
+  Cloud instance outright.
+- `/message/react` and `/message/markread` work on Cloud instances (they were
+  advertised but went to WhatsApp Web).
+- The Cloud capability report shows Groups, Calls and Flows as available when
+  `CLOUD_GROUPS`/`CLOUD_CALLING`/`CLOUD_FLOWS` is on, instead of always "not
+  implemented".
+- Cloud webhooks carry what was parsed but dropped, without removing any key:
+  button/list reply ids in `data.reply` plus a `ButtonClick` event, location
+  coordinates, the replied-to message, the raw Meta message (`data.cloudMessage`)
+  for contacts/orders/Flow replies, and the WhatsApp Web keys (`data.Info`,
+  `data.Message`; `Chat`/`MessageIDs`/`Type` on receipts) so one parser reads
+  both channels.
+- Cloud events are handed to the global AMQP/NATS queues only when one is
+  enabled, like WhatsApp Web events.
+- Messages in a Groups API group were stored and sent to webhooks as a 1:1 chat
+  with their author, and opened that author's 24-hour window. They now belong to
+  the group (`Info.Chat` = group, `Info.IsGroup`, `key.participant`) and open no
+  window; Typebot ignores them. Group receipts name the group and the member.
+- Receipts carry Meta's `pricing`, `conversation` and `biz_opaque_callback_data`
+  (as `bizOpaqueCallbackData`), plus the raw status in `cloudStatus`; they were
+  dropped.
+- `from_parent_user_id` is read, and each message in a batched webhook is
+  matched to its own sender in `contacts[]` instead of the first one.
+- The Embedded Signup URL follows `CLOUD_API_GRAPH_VERSION` instead of a fixed
+  `v27.0`.
+
 ### ⚡ Performance
 - `LOG_LEVEL` (`DEBUG`, `INFO`, `WARN`, `ERROR`; default `INFO`) sets the
   lowest level kept in the per-instance logs, and a filtered line is dropped
@@ -41,6 +139,43 @@
 - Icons and small helpers no longer ride in the shared startup vendor chunk, so
   each page ships only the icons it uses (about 5 kB gzipped less at startup).
 
+### 📦 Dependencies
+- Upgraded `go.mau.fi/whatsmeow` from 2026-11-16 (`19d61352436f`) to 2026-11-30
+  (`189ca997a8a8`). What changes for WaMux:
+  - **Group-mention, spoiler and audio-sticker messages are unwrapped.** They used
+    to reach the webhook and history wrapped (`groupMentionedMessage.message`,
+    `spoilerMessage.message`, `audioStickerMessage.message`), so history stored
+    them as `unknown` with no text, Typebot never saw their text and audio
+    stickers were not downloaded. Now `data.Message` holds the inner message
+    (for example `conversation`), like any other message. **Integrations that
+    read the wrapped shape must read the inner fields instead.**
+  - `Message` webhooks gain three flags: `IsAudioSticker`, `IsGroupMentioned`,
+    `IsSpoiler`.
+  - Unencrypted media (encrypted hash equal to the plain hash) downloads
+    instead of failing, and a hash or MAC mismatch fails at once instead of
+    retrying every media host.
+  - Event messages are sent with the `event` type and metadata the official
+    apps use, instead of as text.
+  - `REREQUEST_FROM_PHONE=false` (the default) is now fully honoured: the phone
+    is no longer asked to resend some undecryptable messages anyway, and
+    messages the sender dropped are never re-requested.
+  - Undecryptable messages in the Meta AI side chat are ignored quietly instead
+    of raising `UndecryptableMessage`.
+
+### 🔒 Security
+- Upgraded `github.com/gorilla/websocket` to the patched revision that fixes
+  GO-2026-6278 (weak PRNG for WebSocket mask keys), clearing the eight
+  govulncheck findings. CodeQL actions moved from v3 to v4 (Node 24).
+- Clamped unsigned resource counters before publishing them as int64 metrics and
+  signed version/quota settings before converting them to uint32, so malformed
+  values can no longer wrap into unrelated numbers.
+- Reject non-directory instance ids in the logger, contain media and log paths
+  explicitly under their configured roots, and refuse to adopt a temp file from
+  outside the media store. Log queries are now capped at 1000 entries so a query
+  parameter cannot trigger an unbounded allocation.
+- The image runs `apk upgrade` on its Alpine base, so the image scan no longer
+  fails on fixed busybox and OpenSSL CVEs that a new base tag has not picked up.
+
 ### 📚 Docs
 - The README has a hero image (`docs/assets/hero.png`, rendered from
   `docs/assets/hero.html` by `scripts/render-hero.sh`), a tested quick start
@@ -65,139 +200,10 @@
   `/user/lid`, `/user/savecontact` and `/cloud/apps` are documented; the manager
   README matches the code.
 
-### 🚀 Features (Cloud API)
-- **Manager:** the Cloud API card gains a **Profile** tab (about, description,
-  address, email, websites, category, picture), a **Blocked** tab, a
-  coexistence option in Embedded Signup and a "sync contacts and history" panel
-  with the 24-hour deadline, a **Send** action on approved templates (marketing
-  templates can go through the Marketing Messages API), and the onboarding
-  status of the Marketing Messages API. The whole card is now translated
-  (Portuguese and English); it was English-only.
-- **Coexistence.** Embedded Signup can onboard a number already used with the
-  WhatsApp Business app (`{"coexistence": true}`), and `POST
-  /cloud/coexistence/sync` asks Meta for the app's contacts and history.
-  Messages sent from the phone app (`smb_message_echoes`) are stored and emitted
-  as `SendMessage` (`fromBusinessApp`), history chunks are stored and reported as
-  `HistorySync`, and the app's contacts become `Contact` events. They were only
-  raw account events before.
-- **Block list and business profile.** `/user/block`, `/user/unblock`,
-  `/user/blocklist`, `/user/profileStatus` and `/user/profilePicture` work on
-  Cloud instances; `GET/POST /cloud/profile` and `POST /cloud/profile/picture`
-  manage the whole profile.
-- **New messages:** media carousel on `/send/carousel`, and Cloud-only
-  `/send/location-request`, `/send/call-button` and `/send/address` (India).
-  Address and Flow answers arrive decoded in `data.nfmReply`.
-- **Marketing Messages API:** `/send/template` with `"marketingMessages": true`
-  (and optional `productPolicy`), plus `GET /cloud/marketing-messages/status`.
-
-### 🐛 Fixes (Cloud API, Meta docs review)
-- Messages in a Groups API group were stored and sent to webhooks as a 1:1 chat
-  with their author, and opened that author's 24-hour window. They now belong to
-  the group (`Info.Chat` = group, `Info.IsGroup`, `key.participant`) and open no
-  window; Typebot ignores them. Group receipts name the group and the member.
-- Receipts carry Meta's `pricing`, `conversation` and `biz_opaque_callback_data`
-  (as `bizOpaqueCallbackData`), plus the raw status in `cloudStatus`; they were
-  dropped.
-- `from_parent_user_id` is read, and each message in a batched webhook is
-  matched to its own sender in `contacts[]` instead of the first one.
-- The Embedded Signup URL follows `CLOUD_API_GRAPH_VERSION` instead of a fixed
-  `v27.0`.
-
-### 🐛 Fixes (Cloud API)
-- **A Cloud (`WHATSAPP-BUSINESS`) instance no longer gets a WhatsApp Web
-  session.** Routes that need WhatsApp Web (`/user/*`, `/group/*`, most of
-  `/message/*` and `/chat/*`, `/label/*`, `/newsletter/*`, `/community/*`,
-  `/call/*`) reached a service that, finding no client, started one: that paired
-  a new device for the Cloud instance, could write the global proxy into its
-  row, and failed after two seconds with "no active session found". They now
-  return `422 unsupported_on_channel`, and `StartInstance`/`StartClient` refuse a
-  Cloud instance outright.
-- `/message/react` and `/message/markread` work on Cloud instances (they were
-  advertised but went to WhatsApp Web).
-- The Cloud capability report shows Groups, Calls and Flows as available when
-  `CLOUD_GROUPS`/`CLOUD_CALLING`/`CLOUD_FLOWS` is on, instead of always "not
-  implemented".
-- Cloud webhooks carry what was parsed but dropped, without removing any key:
-  button/list reply ids in `data.reply` plus a `ButtonClick` event, location
-  coordinates, the replied-to message, the raw Meta message (`data.cloudMessage`)
-  for contacts/orders/Flow replies, and the WhatsApp Web keys (`data.Info`,
-  `data.Message`; `Chat`/`MessageIDs`/`Type` on receipts) so one parser reads
-  both channels.
-- Cloud events are handed to the global AMQP/NATS queues only when one is
-  enabled, like WhatsApp Web events.
-
-### 📦 Dependencies
-- Upgraded `go.mau.fi/whatsmeow` from 2026-11-16 (`19d61352436f`) to 2026-11-30
-  (`189ca997a8a8`). What changes for WaMux:
-  - **Group-mention, spoiler and audio-sticker messages are unwrapped.** They used
-    to reach the webhook and history wrapped (`groupMentionedMessage.message`,
-    `spoilerMessage.message`, `audioStickerMessage.message`), so history stored
-    them as `unknown` with no text, Typebot never saw their text and audio
-    stickers were not downloaded. Now `data.Message` holds the inner message
-    (for example `conversation`), like any other message. **Integrations that
-    read the wrapped shape must read the inner fields instead.**
-  - `Message` webhooks gain three flags: `IsAudioSticker`, `IsGroupMentioned`,
-    `IsSpoiler`.
-  - Unencrypted media (encrypted hash equal to the plain hash) downloads
-    instead of failing, and a hash or MAC mismatch fails at once instead of
-    retrying every media host.
-  - Event messages are sent with the `event` type and metadata the official
-    apps use, instead of as text.
-  - `REREQUEST_FROM_PHONE=false` (the default) is now fully honoured: the phone
-    is no longer asked to resend some undecryptable messages anyway, and
-    messages the sender dropped are never re-requested.
-  - Undecryptable messages in the Meta AI side chat are ignored quietly instead
-    of raising `UndecryptableMessage`.
-
 ### 🧹 Cleanup
 - Removed the unreferenced upstream brand/donation images under `public/images/`
   and the manager's legacy upstream `localStorage` cleanup. The manager bundle
   was rebuilt without those strings; `make brand-check` guards shipped paths.
-
-### 🔒 Security
-- Upgraded `github.com/gorilla/websocket` to the patched revision that fixes
-  GO-2026-6278 (weak PRNG for WebSocket mask keys), clearing the eight
-  govulncheck findings. CodeQL actions moved from v3 to v4 (Node 24).
-- Clamped unsigned resource counters before publishing them as int64 metrics and
-  signed version/quota settings before converting them to uint32, so malformed
-  values can no longer wrap into unrelated numbers.
-- Reject non-directory instance ids in the logger, contain media and log paths
-  explicitly under their configured roots, and refuse to adopt a temp file from
-  outside the media store. Log queries are now capped at 1000 entries so a query
-  parameter cannot trigger an unbounded allocation.
-
-### 🚀 Features
-- **WhatsApp Cloud API (WABA) channel.** Instances can select
-  `WHATSAPP-BUSINESS` with encrypted Meta credentials, BSUID/phone identity,
-  signed webhooks, phone registration, text/media/template/interactive sends,
-  the 24-hour window, template/account events and diagnostics. Disabled by
-  default with `CLOUD_API_ENABLED=false`.
-- Cloud sends never auto-retry a `POST /messages` after an ambiguous timeout;
-  the operation is surfaced as `cloud_send_outcome_unknown`.
-- **BSUID identity continuity.** `user_id_update` merges old/new BSUIDs and phone
-  identities into one canonical contact in one transaction, preserving message
-  history and the latest service window. Contact/identity/reconcile endpoints and
-  the `CloudIdentityChanged` event make repairs auditable.
-- **Cloud observability and per-phone limits.** `/metrics` now exposes Graph
-  request counts/latency, send/webhook results, signature failures, window
-  expiries, media backlog, unknown outcomes and rate-limit state. Sends are paced
-  per phone number, with a Postgres `cloud_rate_buckets` bucket shared by replicas
-  and a memory/SQLite fallback.
-- **Typed webhooks and unknown-field fallback.** Every known webhook field has a
-  typed payload or explicit account-event handler; unknown fields return `200`
-  and are stored with `event_type=unknown` instead of being dropped.
-- **`wamuxctl`.** A separate operator CLI provides doctor, status, send,
-  template, account-event, contact, raw API and coverage commands, with dry-run
-  and token redaction.
-- **Business Management and payload expansion.** Instance-scoped phone/WABA
-  assets, code registration, analytics and catalog/product operations are
-  available, along with CTA URL, product, product-list, catalog and contact-request
-  message payloads.
-- **Embedded Signup.** Server-side OAuth state, encrypted token storage, asset
-  discovery and manager selection flow (`/cloud/embedded/*`).
-- **Opt-in Groups, Calling and Flows programs.** Separate packages, routes,
-  flags, migrations and CLI commands. Calling is a control plane only; media
-  actions return an explicit 501 until a TURN/SFU service is attached.
 
 ### 🔧 CI
 - The archive comparison's "S3/HMAC/health" feature list is allowlisted, so gitleaks no longer treats it as a generic API key.
