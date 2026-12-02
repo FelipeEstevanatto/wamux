@@ -69,8 +69,12 @@ LABEL org.opencontainers.image.title="WaMux" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.vendor="FelipeEstevanatto (community fork, not Evolution Foundation)"
 
-# poppler-utils provides pdftoppm, used to rasterize PDF page 1 for /send/media document thumbnails
-RUN apk update && apk add --no-cache tzdata ffmpeg libjpeg-turbo libwebp poppler-utils
+# poppler-utils provides pdftoppm, used to rasterize PDF page 1 for /send/media document thumbnails.
+# `apk upgrade` pulls security fixes for packages already in the pinned base
+# (busybox, libssl3/libcrypto3, ...) that Alpine ships before a new base tag exists,
+# so the Trivy scan does not fail on fixes that are one `apk` call away.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache tzdata ffmpeg libjpeg-turbo libwebp poppler-utils
 
 WORKDIR /app
 
