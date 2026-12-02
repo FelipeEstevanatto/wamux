@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for the live events page. Prefixed keys. */
-export const eventsNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const eventsNs: Namespace = {
   pt: {
     'events.title': 'Eventos',
     'events.subtitle':
@@ -55,3 +54,5 @@ export const eventsNs: {
       'These instances send no events to this page. Turn on WebSocket in the settings of each one:',
   },
 };
+
+registerNamespace(eventsNs);

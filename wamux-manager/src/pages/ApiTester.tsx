@@ -15,6 +15,7 @@ import {
 import useAuth from '@/hooks/useAuth';
 import useInstances from '@/hooks/useInstances';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/apiTester';
 
 type OpenApiParameter = {
   name: string;

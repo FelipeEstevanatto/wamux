@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for the API Tester page. Prefixed keys. */
-export const apiTesterNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const apiTesterNs: Namespace = {
   pt: {
     'apiTester.specError':
       'Não foi possível carregar /swagger/doc.json. Verifique se o servidor está online.',
@@ -83,3 +82,5 @@ export const apiTesterNs: {
     'apiTester.responseBody': 'Response body',
   },
 };
+
+registerNamespace(apiTesterNs);

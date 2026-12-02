@@ -1,5 +1,6 @@
 import { useI18n } from '@/i18n/I18nContext';
 import type { StatKV } from '@/services/api/server';
+import '@/i18n/namespaces/dashboard';
 
 /** The saved name when there is one, otherwise the number. */
 function sourceLabel(source: StatKV): string {

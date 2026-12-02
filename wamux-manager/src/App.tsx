@@ -3,13 +3,14 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import ErrorBoundary from '@/components/base/ErrorBoundary';
 import Layout from '@/components/base/Layout';
-import Home from '@/pages/Home';
-import Login from '@/pages/Login';
 import useAuth from '@/hooks/useAuth';
 import { DarkModeProvider } from '@/contexts/ThemeContext';
 
-// The pages behind the login are code-split, so the public Home/Login stay
-// small and each screen is loaded on demand.
+// Every page is code-split. Home and Login are lazy too: a signed-in visit
+// (the common case, since the key is remembered) never needs them, and Login is
+// what pulls zod and react-hook-form into the bundle (~35 kB gzipped).
+const Home = lazy(() => import('@/pages/Home'));
+const Login = lazy(() => import('@/pages/Login'));
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Instances = lazy(() => import('@/pages/Instances'));
 const InstanceSettings = lazy(() => import('@/pages/InstanceSettings'));

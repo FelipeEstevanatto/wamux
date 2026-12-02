@@ -6,6 +6,15 @@
  * anything missing in another language degrades to pt rather than showing a key.
  *
  * Add a language by adding a key here and an option in the language switcher.
+ *
+ * Only the strings the app shell needs (common, sidebar, header, login, ...) live
+ * here. Each page's strings live in `namespaces/<name>.ts`, which registers itself
+ * when imported, so they ship in that page's lazy chunk instead of the startup
+ * bundle. A file that uses a namespace's keys must import it for its side effect:
+ *
+ *   import '@/i18n/namespaces/dashboard';
+ *
+ * `namespaces.test.ts` fails if a file uses a namespaced key without that import.
  */
 export type Lang = 'pt' | 'en';
 
@@ -14,14 +23,6 @@ export const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'en', label: 'English' },
 ];
 
-import { dashboardNs } from './namespaces/dashboard';
-import { instancesNs } from './namespaces/instances';
-import { messagesNs } from './namespaces/messages';
-import { instanceSettingsNs } from './namespaces/instanceSettings';
-import { apiTesterNs } from './namespaces/apiTester';
-import { modalsNs } from './namespaces/modals';
-import { legalNs } from './namespaces/legal';
-import { eventsNs } from './namespaces/events';
 
 const basePt: Record<string, string> = {
   'common.cancel': 'Cancelar',
@@ -267,27 +268,21 @@ const baseEn: Record<string, string> = {
   'sendMessage.error': 'Error sending message',
 };
 
+export type Namespace = Record<Lang, Record<string, string>>;
+
 export const translations: Record<Lang, Record<string, string>> = {
-  pt: {
-    ...basePt,
-    ...dashboardNs.pt,
-    ...instancesNs.pt,
-    ...messagesNs.pt,
-    ...instanceSettingsNs.pt,
-    ...apiTesterNs.pt,
-    ...modalsNs.pt,
-    ...legalNs.pt,
-    ...eventsNs.pt,
-  },
-  en: {
-    ...baseEn,
-    ...dashboardNs.en,
-    ...instancesNs.en,
-    ...messagesNs.en,
-    ...instanceSettingsNs.en,
-    ...apiTesterNs.en,
-    ...modalsNs.en,
-    ...legalNs.en,
-    ...eventsNs.en,
-  },
+  pt: { ...basePt },
+  en: { ...baseEn },
 };
+
+/**
+ * Merge a namespace into the live dictionaries. Called by each namespace module
+ * at import time, which runs before any component in the importing chunk renders,
+ * so `t()` stays synchronous. Both languages are merged, so switching language
+ * never has to wait for a download.
+ */
+export function registerNamespace(ns: Namespace): void {
+  for (const lang of Object.keys(ns) as Lang[]) {
+    Object.assign(translations[lang], ns[lang]);
+  }
+}

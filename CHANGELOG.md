@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### ⚡ Performance
+- The manager's startup bundle is about 56 kB gzipped smaller. Home and Login are
+  lazy-loaded, so zod and react-hook-form no longer load for signed-in visits, and
+  each page's translations now ship in that page's chunk instead of up front
+  (`i18n/namespaces.test.ts` fails if a file uses a namespace without importing it).
+- The manager refetches stale data when the tab regains focus, so instance state is
+  current after coming back to the tab.
+
 ### 🧹 Cleanup
 - Removed the unreferenced upstream brand/donation images under `public/images/`
   and the manager's legacy upstream `localStorage` cleanup. The manager bundle

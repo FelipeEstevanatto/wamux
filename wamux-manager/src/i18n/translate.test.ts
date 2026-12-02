@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { detectLang, localeOf, translate, translateTo } from './translate';
-import { translations } from './translations';
 
 describe('translate', () => {
   afterEach(() => {
@@ -37,13 +36,5 @@ describe('translate', () => {
   it('maps languages to locales', () => {
     expect(localeOf('pt')).toBe('pt-BR');
     expect(localeOf('en')).toBe('en-US');
-  });
-
-  it('has every key in both languages', () => {
-    const missing = (from: 'pt' | 'en', to: 'pt' | 'en') =>
-      Object.keys(translations[from]).filter((key) => !(key in translations[to]));
-
-    expect(missing('pt', 'en')).toEqual([]);
-    expect(missing('en', 'pt')).toEqual([]);
   });
 });

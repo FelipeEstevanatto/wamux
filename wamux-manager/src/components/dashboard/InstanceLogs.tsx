@@ -17,6 +17,7 @@ import {
   type LogRow,
 } from '@/utils/instanceLogs';
 import { highlightParts } from '@/utils/messageSearch';
+import '@/i18n/namespaces/dashboard';
 
 const LIVE_INTERVAL_MS = 5000;
 const LIMITS = [100, 500, 1000];

@@ -18,6 +18,7 @@ import {
   type EventCategory,
   type FeedEvent,
 } from '@/utils/instanceEvents';
+import '@/i18n/namespaces/events';
 
 // A busy instance can send many events a second, so they are drawn in batches.
 const FLUSH_INTERVAL_MS = 250;

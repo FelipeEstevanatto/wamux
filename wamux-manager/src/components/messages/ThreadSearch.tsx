@@ -7,6 +7,7 @@ import { useI18n } from '@/i18n/I18nContext';
 import * as messagesApi from '@/services/api/messages';
 import type { HistoryCursor, HistoryPageArray } from '@/services/api/messages';
 import { highlightParts, searchTarget, snippetAround } from '@/utils/messageSearch';
+import '@/i18n/namespaces/messages';
 
 const PAGE_SIZE = 30;
 const MIN_LENGTH = 2;

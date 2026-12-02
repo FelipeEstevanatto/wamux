@@ -5,8 +5,12 @@ import { QueryClient } from '@tanstack/react-query';
  *
  * Defaults are tuned for a live operational UI: data is considered fresh for a
  * short window (so several components mounting at once share one request), it is
- * kept for five minutes after unmount, a single retry smooths transient blips,
- * and we do not refetch on window focus (the dashboard polls explicitly).
+ * kept for five minutes after unmount, and a single retry smooths transient blips.
+ *
+ * Polling pauses while the tab is hidden and does not fire immediately when it
+ * comes back, so a returning user could look at minutes-old instance state until
+ * the next tick. Refetching on focus closes that gap; it only touches queries
+ * older than staleTime, so quick tab switches cost nothing.
  */
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -14,7 +18,7 @@ const queryClient = new QueryClient({
       staleTime: 30_000,
       gcTime: 5 * 60_000,
       retry: 1,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
     },
   },
 });

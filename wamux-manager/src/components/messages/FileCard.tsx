@@ -9,6 +9,7 @@ import type { HistoryMessage } from '@/types/messages';
 import { cn } from '@/utils/cn';
 import { downloadMessageFile } from '@/utils/downloadMessageFile';
 import { fileExtension, fileTypeColor, humanSize } from '@/utils/fileInfo';
+import '@/i18n/namespaces/messages';
 
 // WhatsApp's inline previews can be 21x30 pixels: a blur at the width of this card.
 const MIN_PREVIEW_WIDTH = 100;

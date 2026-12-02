@@ -25,6 +25,7 @@ import useInstances from '@/hooks/useInstances';
 import type { CreateInstancePayload } from '@/types/instance';
 import { v4 as uuidv4 } from 'uuid';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/instanceSettings';
 
 interface CreateInstanceModalProps {
   open: boolean;

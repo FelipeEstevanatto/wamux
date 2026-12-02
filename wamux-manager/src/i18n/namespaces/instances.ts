@@ -1,8 +1,7 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /** Translation namespace for the Instances page + cards. Prefixed keys. */
-export const instancesNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const instancesNs: Namespace = {
   pt: {
     'instances.title': 'Instâncias',
     'instances.subtitle': 'Gerencie suas instâncias WhatsApp do WaMux',
@@ -118,3 +117,5 @@ export const instancesNs: {
     'instances.removingButton': 'Removing...',
   },
 };
+
+registerNamespace(instancesNs);

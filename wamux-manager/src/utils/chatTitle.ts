@@ -1,3 +1,5 @@
+import '@/i18n/namespaces/messages';
+
 export type ChatKind = 'contact' | 'group' | 'channel';
 
 type Translate = (key: string, vars?: Record<string, string | number>) => string;

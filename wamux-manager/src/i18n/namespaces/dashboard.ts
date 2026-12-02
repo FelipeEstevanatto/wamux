@@ -1,11 +1,10 @@
+import { registerNamespace, type Namespace } from '../translations';
+
 /**
  * Translation namespace for the Dashboard / Settings / Events / BaseHeader group.
  * Keys must be prefixed (e.g. `dashboard.*`) to avoid clashing with other namespaces.
  */
-export const dashboardNs: {
-  pt: Record<string, string>;
-  en: Record<string, string>;
-} = {
+export const dashboardNs: Namespace = {
   pt: {
     'dashboard.subtitle': 'Visão geral do sistema e das instâncias',
     'dashboard.deviceNameTitle':
@@ -164,3 +163,5 @@ export const dashboardNs: {
     'dashboard.removeFilter': 'Remove filter {label}',
   },
 };
+
+registerNamespace(dashboardNs);

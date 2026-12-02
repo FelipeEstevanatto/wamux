@@ -16,6 +16,7 @@ import * as messagesApi from '@/services/api/messages';
 import type { ChatContact, ChatSummary } from '@/types/messages';
 import { chatHeading } from '@/utils/chatTitle';
 import { cn } from '@/utils/cn';
+import '@/i18n/namespaces/messages';
 
 type TabId = 'all' | 'contact' | 'group';
 

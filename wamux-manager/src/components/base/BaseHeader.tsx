@@ -16,6 +16,7 @@ import {
 } from '@/components/ui';
 import { Search, Filter, MoreVertical, X, RefreshCw } from 'lucide-react';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/dashboard';
 
 export interface HeaderAction {
   label: string;

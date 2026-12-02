@@ -23,6 +23,7 @@ import {
 import { toast } from 'sonner';
 import { useI18n } from '@/i18n/I18nContext';
 import type { Instance, InstanceOverview } from '@/types/instance';
+import '@/i18n/namespaces/messages';
 
 interface QRCodeModalProps {
   instance: Instance | null;

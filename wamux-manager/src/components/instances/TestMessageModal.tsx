@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import * as instancesApi from '@/services/api/instances';
 import type { Instance } from '@/types/instance';
 import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/modals';
 
 interface TestMessageModalProps {
   open: boolean;

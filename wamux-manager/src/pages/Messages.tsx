@@ -66,6 +66,7 @@ import { applyEdits } from '@/utils/messageEdits';
 import { unreadLabel, unreadMessages } from '@/utils/unread';
 import { chatHeading, chatKind, jidUser, type ChatKind } from '@/utils/chatTitle';
 import { captionOf, humanSize, showsInline } from '@/utils/fileInfo';
+import '@/i18n/namespaces/messages';
 
 const PAGE_SIZE = 50;
 // When to look for what a history request brought in.
