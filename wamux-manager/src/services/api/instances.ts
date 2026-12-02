@@ -26,6 +26,10 @@ import type {
   CloudTemplateInput,
   EmbeddedAsset,
   EmbeddedStart,
+  CloudBusinessProfile,
+  CoexistenceSyncRequest,
+  MarketingMessagesStatus,
+  Blocklist,
 } from '@/types/instance';
 import type { LogEntry } from '@/utils/instanceLogs';
 
@@ -703,8 +707,11 @@ export const updateCloudTemplate = async (
   return response.data.data;
 };
 
-export const startEmbeddedSignup = async (instanceToken: string): Promise<EmbeddedStart> => {
-  const response = await apiClient.post('/cloud/embedded/start', {}, {
+export const startEmbeddedSignup = async (
+  instanceToken: string,
+  options: { coexistence?: boolean } = {}
+): Promise<EmbeddedStart> => {
+  const response = await apiClient.post('/cloud/embedded/start', options, {
     headers: { apikey: instanceToken },
   });
   return response.data.data;
@@ -731,4 +738,69 @@ export const selectEmbeddedAsset = async (
     headers: { apikey: instanceToken },
   });
   return response.data.data;
+};
+
+// --- Cloud API: profile, coexistence, marketing, block list -----------------
+
+const asInstance = (instanceToken: string) => ({ headers: { apikey: instanceToken } });
+
+export const getCloudProfile = async (instanceToken: string): Promise<CloudBusinessProfile> => {
+  const response = await apiClient.get('/cloud/profile', asInstance(instanceToken));
+  return response.data.data ?? {};
+};
+
+/** Changes only the fields present in `profile`. */
+export const updateCloudProfile = async (
+  instanceToken: string,
+  profile: Omit<CloudBusinessProfile, 'profilePictureUrl'>
+): Promise<void> => {
+  await apiClient.post('/cloud/profile', profile, asInstance(instanceToken));
+};
+
+/** Sets the profile picture from a public JPEG/PNG URL. */
+export const setCloudProfilePicture = async (instanceToken: string, image: string): Promise<void> => {
+  await apiClient.post('/cloud/profile/picture', { image }, asInstance(instanceToken));
+};
+
+/** Asks Meta for the WhatsApp Business app's contacts and/or history. */
+export const requestCoexistenceSync = async (
+  instanceToken: string,
+  types: Array<'contacts' | 'history'>
+): Promise<CoexistenceSyncRequest[]> => {
+  const response = await apiClient.post('/cloud/coexistence/sync', { types }, asInstance(instanceToken));
+  return response.data.data ?? [];
+};
+
+export const getMarketingMessagesStatus = async (
+  instanceToken: string
+): Promise<MarketingMessagesStatus> => {
+  const response = await apiClient.get('/cloud/marketing-messages/status', asInstance(instanceToken));
+  return response.data.data ?? {};
+};
+
+export const getBlocklist = async (instanceToken: string): Promise<Blocklist> => {
+  const response = await apiClient.get('/user/blocklist', asInstance(instanceToken));
+  return response.data.data ?? {};
+};
+
+export const blockContact = async (instanceToken: string, number: string): Promise<void> => {
+  await apiClient.post('/user/block', { number }, asInstance(instanceToken));
+};
+
+export const unblockContact = async (instanceToken: string, number: string): Promise<void> => {
+  await apiClient.post('/user/unblock', { number }, asInstance(instanceToken));
+};
+
+/** Sends an approved template; marketingMessages uses Meta's Marketing Messages API. */
+export const sendCloudTemplate = async (
+  instanceToken: string,
+  payload: {
+    number: string;
+    name: string;
+    language: string;
+    components?: unknown;
+    marketingMessages?: boolean;
+  }
+): Promise<void> => {
+  await apiClient.post('/send/template', payload, asInstance(instanceToken));
 };

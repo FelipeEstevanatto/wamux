@@ -3,10 +3,18 @@ import type { ChangeEvent } from 'react';
 import { Button, Card, CardContent, ConfirmDialog, Input, Label, Badge } from '@/components/ui';
 import { toast } from 'sonner';
 import * as api from '@/services/api/instances';
-import type { CloudAccountEvent, CloudDiagnostics, CloudTemplate, EmbeddedAsset, Instance } from '@/types/instance';
+import type {
+  CloudAccountEvent, CloudDiagnostics, CloudTemplate, EmbeddedAsset, Instance, MarketingMessagesStatus,
+} from '@/types/instance';
+import { useI18n } from '@/i18n/I18nContext';
+import '@/i18n/namespaces/cloud';
+import CloudProfileTab from './cloud/CloudProfileTab';
+import CloudBlocklistTab from './cloud/CloudBlocklistTab';
+import CoexistencePanel from './cloud/CoexistencePanel';
+import TemplateSendForm from './cloud/TemplateSendForm';
 
 type Props = { instance: Instance };
-type Tab = 'overview' | 'credentials' | 'phone' | 'templates' | 'events' | 'diagnostics';
+type Tab = 'overview' | 'credentials' | 'phone' | 'profile' | 'templates' | 'blocklist' | 'events' | 'diagnostics';
 
 const emptyForm = {
   appId: '',
@@ -20,6 +28,7 @@ const emptyForm = {
 const emptyTemplate = { name: '', language: 'en_US', category: 'UTILITY', header: '', body: '', footer: '', buttons: '' };
 
 export default function CloudSettingsCard({ instance }: Props) {
+  const { t } = useI18n();
   const token = instance.apikey || '';
   const [tab, setTab] = useState<Tab>('overview');
   const [form, setForm] = useState(emptyForm);
@@ -34,15 +43,19 @@ export default function CloudSettingsCard({ instance }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [embeddedState, setEmbeddedState] = useState('');
   const [embeddedAssets, setEmbeddedAssets] = useState<EmbeddedAsset[]>([]);
+  const [coexistence, setCoexistence] = useState(false);
+  const [marketing, setMarketing] = useState<MarketingMessagesStatus | null>(null);
+  const [sendTemplate, setSendTemplate] = useState<CloudTemplate | null>(null);
 
   const load = useCallback(async () => {
     if (!token) return;
     try {
-      const [creds, diag, tpls, evts] = await Promise.all([
+      const [creds, diag, tpls, evts, mm] = await Promise.all([
         api.getCloudCredentials(token).catch(() => null),
         api.getCloudDiagnostics(token).catch(() => null),
         api.listCloudTemplates(token).catch(() => []),
         api.listCloudAccountEvents(token, { limit: 100 }).catch(() => []),
+        api.getMarketingMessagesStatus(token).catch(() => null),
       ]);
       if (creds?.configured) {
         setForm({
@@ -57,6 +70,7 @@ export default function CloudSettingsCard({ instance }: Props) {
       setDiagnostics(diag);
       setTemplates(tpls);
       setEvents(evts);
+      setMarketing(mm);
     } catch (error) {
       console.error(error);
     }
@@ -80,10 +94,10 @@ export default function CloudSettingsCard({ instance }: Props) {
         accessToken: form.accessToken || undefined,
         enforceWindow: form.enforceWindow,
       });
-      toast.success('Cloud credentials saved');
+      toast.success(t('cloud.credentials.saved'));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save Cloud credentials');
+      toast.error(error instanceof Error ? error.message : t('cloud.credentials.saveError'));
     } finally { setBusy(null); }
   };
 
@@ -91,10 +105,10 @@ export default function CloudSettingsCard({ instance }: Props) {
     setBusy('verify');
     try {
       await api.verifyCloud(token);
-      toast.success('Cloud API verified and app subscribed');
+      toast.success(t('cloud.overview.verified'));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Cloud API verification failed');
+      toast.error(error instanceof Error ? error.message : t('cloud.overview.verifyError'));
     } finally { setBusy(null); }
   };
 
@@ -103,10 +117,10 @@ export default function CloudSettingsCard({ instance }: Props) {
     try {
       await api.registerCloudPhone(token, pin);
       setPin('');
-      toast.success('Phone registered for Cloud API');
+      toast.success(t('cloud.phone.registered'));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Phone registration failed');
+      toast.error(error instanceof Error ? error.message : t('cloud.phone.registerError'));
     } finally { setBusy(null); }
   };
 
@@ -114,23 +128,23 @@ export default function CloudSettingsCard({ instance }: Props) {
     setBusy('deregister');
     try {
       await api.deregisterCloudPhone(token);
-      toast.success('Phone deregistered');
+      toast.success(t('cloud.phone.deregistered'));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Phone deregistration failed');
+      toast.error(error instanceof Error ? error.message : t('cloud.phone.deregisterError'));
     } finally { setBusy(null); }
   };
 
   const startEmbedded = async () => {
     setBusy('embedded');
     try {
-      const start = await api.startEmbeddedSignup(token);
+      const start = await api.startEmbeddedSignup(token, { coexistence });
       setEmbeddedState(start.state);
       setEmbeddedAssets([]);
       window.open(start.url, '_blank', 'noopener,noreferrer');
-      toast.success('Complete the Meta flow, then press “Load assets”');
+      toast.success(t('cloud.embedded.started'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not start Embedded Signup');
+      toast.error(error instanceof Error ? error.message : t('cloud.embedded.startError'));
     } finally { setBusy(null); }
   };
 
@@ -140,7 +154,7 @@ export default function CloudSettingsCard({ instance }: Props) {
     try {
       setEmbeddedAssets(await api.listEmbeddedAssets(token, embeddedState));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not load Embedded Signup assets');
+      toast.error(error instanceof Error ? error.message : t('cloud.embedded.assetsError'));
     } finally { setBusy(null); }
   };
 
@@ -150,10 +164,10 @@ export default function CloudSettingsCard({ instance }: Props) {
       await api.selectEmbeddedAsset(token, embeddedState, asset.wabaId, asset.phoneNumberId);
       setEmbeddedAssets([]);
       setEmbeddedState('');
-      toast.success('Embedded Signup connected');
+      toast.success(t('cloud.embedded.connected'));
       await load();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not select the account');
+      toast.error(error instanceof Error ? error.message : t('cloud.embedded.selectError'));
     } finally { setBusy(null); }
   };
 
@@ -161,9 +175,9 @@ export default function CloudSettingsCard({ instance }: Props) {
     setBusy('sync');
     try {
       setTemplates(await api.syncCloudTemplates(token));
-      toast.success('Templates synced');
+      toast.success(t('cloud.templates.synced'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Template sync failed');
+      toast.error(error instanceof Error ? error.message : t('cloud.templates.syncError'));
     } finally { setBusy(null); }
   };
 
@@ -172,17 +186,17 @@ export default function CloudSettingsCard({ instance }: Props) {
     try {
       setEvents(await api.listCloudAccountEvents(token, { field: field || undefined, limit: 100 }));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not load account events');
+      toast.error(error instanceof Error ? error.message : t('cloud.events.loadError'));
     } finally { setBusy(null); }
   };
 
   const saveTemplate = async () => {
     if (!templateForm.name.trim() || !templateForm.language.trim()) {
-      toast.error('Template name and language are required');
+      toast.error(t('cloud.templates.nameRequired'));
       return;
     }
     if (!editingTemplate && !templateForm.body.trim()) {
-      toast.error('A body component is required for a new template');
+      toast.error(t('cloud.templates.bodyRequired'));
       return;
     }
     setBusy('template');
@@ -200,7 +214,7 @@ export default function CloudSettingsCard({ instance }: Props) {
           category: templateForm.category,
           components: components.length ? components : undefined,
         });
-        toast.success('Template update submitted');
+        toast.success(t('cloud.templates.updated'));
       } else {
         await api.createCloudTemplate(token, {
           name: templateForm.name.trim(),
@@ -208,13 +222,13 @@ export default function CloudSettingsCard({ instance }: Props) {
           category: templateForm.category,
           components: components.length ? components : undefined,
         });
-        toast.success('Template created');
+        toast.success(t('cloud.templates.created'));
       }
       setTemplateForm(emptyTemplate);
       setEditingTemplate(null);
       setTemplates(await api.listCloudTemplates(token));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save template');
+      toast.error(error instanceof Error ? error.message : t('cloud.templates.saveError'));
     } finally { setBusy(null); }
   };
 
@@ -225,35 +239,36 @@ export default function CloudSettingsCard({ instance }: Props) {
       await api.deleteCloudTemplate(token, deleteTarget.name, deleteTarget.language);
       setDeleteTarget(null);
       setTemplates(await api.listCloudTemplates(token));
-      toast.success('Template deleted');
+      toast.success(t('cloud.templates.deleted'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not delete template');
+      toast.error(error instanceof Error ? error.message : t('cloud.templates.deleteError'));
     } finally { setBusy(null); }
   };
 
   const tabs: Array<{ id: Tab; label: string }> = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'credentials', label: 'Credentials' },
-    { id: 'phone', label: 'Phone' },
-    { id: 'templates', label: 'Templates' },
-    { id: 'events', label: 'Account events' },
-    { id: 'diagnostics', label: 'Diagnostics' },
+    { id: 'overview', label: t('cloud.tab.overview') },
+    { id: 'credentials', label: t('cloud.tab.credentials') },
+    { id: 'phone', label: t('cloud.tab.phone') },
+    { id: 'profile', label: t('cloud.tab.profile') },
+    { id: 'templates', label: t('cloud.tab.templates') },
+    { id: 'blocklist', label: t('cloud.tab.blocklist') },
+    { id: 'events', label: t('cloud.tab.events') },
+    { id: 'diagnostics', label: t('cloud.tab.diagnostics') },
   ];
+  const yes = (v?: boolean) => (v ? t('cloud.yes') : t('cloud.no'));
 
   return (
     <Card className="scroll-mt-16 border-sidebar-border bg-card">
       <CardContent className="space-y-4 p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-sidebar-foreground">WhatsApp Cloud API</h2>
-            <p className="text-xs text-sidebar-foreground/60">
-              Official Meta transport. Access tokens are encrypted and write-only.
-            </p>
+            <h2 className="text-lg font-semibold text-sidebar-foreground">{t('cloud.title')}</h2>
+            <p className="text-xs text-sidebar-foreground/60">{t('cloud.subtitle')}</p>
           </div>
           <div className="flex gap-2">
-            {diagnostics?.phoneRegistered && <Badge className="bg-green-500/10 text-green-600">Registered</Badge>}
-            {diagnostics?.subscribed && <Badge className="bg-blue-500/10 text-blue-600">Subscribed</Badge>}
-            {diagnostics && !diagnostics.tokenValid && <Badge className="bg-red-500/10 text-red-600">Token invalid</Badge>}
+            {diagnostics?.phoneRegistered && <Badge className="bg-green-500/10 text-green-600">{t('cloud.badge.registered')}</Badge>}
+            {diagnostics?.subscribed && <Badge className="bg-blue-500/10 text-blue-600">{t('cloud.badge.subscribed')}</Badge>}
+            {diagnostics && !diagnostics.tokenValid && <Badge className="bg-red-500/10 text-red-600">{t('cloud.badge.tokenInvalid')}</Badge>}
           </div>
         </div>
 
@@ -273,18 +288,25 @@ export default function CloudSettingsCard({ instance }: Props) {
         {tab === 'overview' && (
           <div className="space-y-3">
             <div className="grid gap-2 rounded-md bg-sidebar-accent/30 p-3 text-xs md:grid-cols-2">
-              <div>Display phone: {diagnostics?.displayPhoneNumber || '—'}</div>
-              <div>Verified name: {diagnostics?.verifiedName || '—'}</div>
-              <div>Quality: {diagnostics?.qualityRating || '—'}</div>
-              <div>Messaging limit: {diagnostics?.messagingLimit || '—'}</div>
-              <div>Templates: {diagnostics?.templatesApproved ?? 0} approved / {diagnostics?.templatesPending ?? 0} pending / {diagnostics?.templatesRejected ?? 0} rejected</div>
-              <div>Last webhook: {diagnostics?.lastWebhookAt || '—'}</div>
-              <div>Effective RPS: {diagnostics?.effectiveRPS ?? '—'}</div>
-              <div>App secret: {diagnostics?.appSecretSet ? 'configured' : 'missing'}</div>
+              <div>{t('cloud.field.displayPhone')}: {diagnostics?.displayPhoneNumber || '—'}</div>
+              <div>{t('cloud.field.verifiedName')}: {diagnostics?.verifiedName || '—'}</div>
+              <div>{t('cloud.field.quality')}: {diagnostics?.qualityRating || '—'}</div>
+              <div>{t('cloud.field.messagingLimit')}: {diagnostics?.messagingLimit || '—'}</div>
+              <div>{t('cloud.field.templates', {
+                approved: diagnostics?.templatesApproved ?? 0,
+                pending: diagnostics?.templatesPending ?? 0,
+                rejected: diagnostics?.templatesRejected ?? 0,
+              })}</div>
+              <div>{t('cloud.field.lastWebhook')}: {diagnostics?.lastWebhookAt || '—'}</div>
+              <div>{t('cloud.field.effectiveRps')}: {diagnostics?.effectiveRPS ?? '—'}</div>
+              <div>{t('cloud.field.appSecret')}: {diagnostics?.appSecretSet ? t('cloud.configured') : t('cloud.missing')}</div>
+              <div className="md:col-span-2">
+                {t('cloud.field.marketingMessages')}: {marketing?.status ? <Badge variant="secondary">{marketing.status}</Badge> : '—'}
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button onClick={verify} disabled={!!busy}>{busy === 'verify' ? 'Verifying…' : 'Verify and subscribe'}</Button>
-              <Button variant="outline" onClick={sync} disabled={!!busy}>{busy === 'sync' ? 'Syncing…' : 'Sync templates'}</Button>
+              <Button onClick={verify} disabled={!!busy}>{busy === 'verify' ? t('cloud.overview.verifying') : t('cloud.overview.verify')}</Button>
+              <Button variant="outline" onClick={sync} disabled={!!busy}>{busy === 'sync' ? t('cloud.templates.syncing') : t('cloud.templates.sync')}</Button>
             </div>
           </div>
         )}
@@ -293,23 +315,23 @@ export default function CloudSettingsCard({ instance }: Props) {
           <div className="space-y-4">
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-1">
-                <Label>Meta app ID</Label>
+                <Label>{t('cloud.credentials.appId')}</Label>
                 <Input value={form.appId} onChange={set('appId')} placeholder="1234567890" />
               </div>
               <div className="space-y-1">
-                <Label>WABA ID</Label>
+                <Label>{t('cloud.credentials.wabaId')}</Label>
                 <Input value={form.wabaId} onChange={set('wabaId')} placeholder="9876543210" />
               </div>
               <div className="space-y-1">
-                <Label>Phone number ID</Label>
+                <Label>{t('cloud.credentials.phoneNumberId')}</Label>
                 <Input value={form.phoneNumberId} onChange={set('phoneNumberId')} placeholder="1122334455" />
               </div>
               <div className="space-y-1">
-                <Label>Business ID</Label>
+                <Label>{t('cloud.credentials.businessId')}</Label>
                 <Input value={form.businessId} onChange={set('businessId')} placeholder="5566778899" />
               </div>
               <div className="space-y-1 md:col-span-2">
-                <Label>Access token {form.accessToken ? '' : '(unchanged if blank)'}</Label>
+                <Label>{t('cloud.credentials.accessToken')} {form.accessToken ? '' : t('cloud.credentials.unchangedIfBlank')}</Label>
                 <Input
                   type="password"
                   autoComplete="off"
@@ -319,45 +341,55 @@ export default function CloudSettingsCard({ instance }: Props) {
                 />
               </div>
             </div>
-            <Button onClick={save} disabled={!!busy}>{busy === 'save' ? 'Saving…' : 'Save credentials'}</Button>
+            <Button onClick={save} disabled={!!busy}>{busy === 'save' ? t('cloud.saving') : t('cloud.credentials.save')}</Button>
           </div>
         )}
 
         {tab === 'phone' && (
           <div className="space-y-4">
             <div className="rounded-md border border-sidebar-border p-3">
-              <Label>Register phone (six-digit PIN)</Label>
+              <Label>{t('cloud.phone.registerLabel')}</Label>
               <div className="mt-2 flex gap-2">
                 <Input value={pin} onChange={(e) => setPin(e.target.value)} maxLength={6} placeholder="123456" />
                 <Button onClick={register} disabled={!!busy || pin.length !== 6}>
-                  {busy === 'register' ? 'Registering…' : 'Register'}
+                  {busy === 'register' ? t('cloud.phone.registering') : t('cloud.phone.register')}
                 </Button>
                 <Button variant="outline" onClick={deregister} disabled={!!busy}>
-                  {busy === 'deregister' ? 'Deregistering…' : 'Deregister'}
+                  {busy === 'deregister' ? t('cloud.phone.deregistering') : t('cloud.phone.deregister')}
                 </Button>
               </div>
               <p className="mt-1 text-xs text-sidebar-foreground/60">
-                The PIN is sent to Meta and never stored by WaMux.
+                {t('cloud.phone.pinHint')}
               </p>
             </div>
             <div className="grid gap-2 rounded-md bg-sidebar-accent/30 p-3 text-xs md:grid-cols-2">
-              <div>Status: {diagnostics?.phoneRegistered ? 'registered' : 'not registered'}</div>
-              <div>Subscription: {diagnostics?.subscribed ? 'subscribed' : 'not subscribed'}</div>
-              <div>Display phone: {diagnostics?.displayPhoneNumber || '—'}</div>
-              <div>Quality: {diagnostics?.qualityRating || '—'}</div>
+              <div>{t('cloud.field.status')}: {diagnostics?.phoneRegistered ? t('cloud.phone.isRegistered') : t('cloud.phone.notRegistered')}</div>
+              <div>{t('cloud.field.subscription')}: {diagnostics?.subscribed ? t('cloud.phone.isSubscribed') : t('cloud.phone.notSubscribed')}</div>
+              <div>{t('cloud.field.displayPhone')}: {diagnostics?.displayPhoneNumber || '—'}</div>
+              <div>{t('cloud.field.quality')}: {diagnostics?.qualityRating || '—'}</div>
             </div>
 
             <div className="rounded-md border border-sidebar-border p-3">
-              <h3 className="text-sm font-semibold">Embedded Signup</h3>
-              <p className="mt-1 text-xs text-sidebar-foreground/60">
-                Connect a Meta Business account without copying IDs or tokens.
-              </p>
+              <h3 className="text-sm font-semibold">{t('cloud.embedded.title')}</h3>
+              <p className="mt-1 text-xs text-sidebar-foreground/60">{t('cloud.embedded.description')}</p>
+              <label className="mt-2 flex items-start gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={coexistence}
+                  onChange={(e) => setCoexistence(e.target.checked)}
+                />
+                <span>
+                  <span className="font-medium">{t('cloud.embedded.coexistence')}</span>
+                  <span className="block text-sidebar-foreground/60">{t('cloud.embedded.coexistenceHint')}</span>
+                </span>
+              </label>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button onClick={startEmbedded} disabled={!!busy}>
-                  {busy === 'embedded' ? 'Opening Meta…' : 'Connect with Meta'}
+                  {busy === 'embedded' ? t('cloud.embedded.opening') : t('cloud.embedded.connect')}
                 </Button>
                 <Button variant="outline" onClick={() => void loadEmbeddedAssets()} disabled={!embeddedState || !!busy}>
-                  {busy === 'embedded-assets' ? 'Loading…' : 'Load assets'}
+                  {busy === 'embedded-assets' ? t('cloud.loading') : t('cloud.embedded.loadAssets')}
                 </Button>
               </div>
               {embeddedAssets.length > 0 && (
@@ -369,24 +401,30 @@ export default function CloudSettingsCard({ instance }: Props) {
                         <div className="text-sidebar-foreground/60">{asset.displayPhoneNumber || asset.phoneNumberId}</div>
                       </div>
                       <Button size="sm" onClick={() => void chooseEmbeddedAsset(asset)} disabled={!!busy}>
-                        {busy === 'embedded-select' ? 'Connecting…' : 'Use this number'}
+                        {busy === 'embedded-select' ? t('cloud.embedded.connecting') : t('cloud.embedded.useNumber')}
                       </Button>
                     </div>
                   ))}
                 </div>
               )}
             </div>
+
+            <CoexistencePanel token={token} />
           </div>
         )}
+
+        {tab === 'profile' && <CloudProfileTab token={token} />}
+
+        {tab === 'blocklist' && <CloudBlocklistTab token={token} />}
 
         {tab === 'templates' && (
           <div className="space-y-4">
             <div className="rounded-md border border-sidebar-border p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold">{editingTemplate ? 'Edit template' : 'Create template'}</h3>
+                <h3 className="text-sm font-semibold">{editingTemplate ? t('cloud.templates.edit') : t('cloud.templates.create')}</h3>
                 {editingTemplate && (
                   <Button variant="ghost" size="sm" onClick={() => { setEditingTemplate(null); setTemplateForm(emptyTemplate); }}>
-                    Cancel edit
+                    {t('cloud.templates.cancelEdit')}
                   </Button>
                 )}
               </div>
@@ -417,39 +455,48 @@ export default function CloudSettingsCard({ instance }: Props) {
                 <Input
                   value={templateForm.header}
                   onChange={(e) => setTemplateForm((p) => ({ ...p, header: e.target.value }))}
-                  placeholder="Header text (optional)"
+                  placeholder={t('cloud.templates.headerPlaceholder')}
                 />
                 <Input
                   value={templateForm.footer}
                   onChange={(e) => setTemplateForm((p) => ({ ...p, footer: e.target.value }))}
-                  placeholder="Footer text (optional)"
+                  placeholder={t('cloud.templates.footerPlaceholder')}
                 />
               </div>
               <textarea
                 className="mt-2 min-h-20 w-full rounded-md border border-sidebar-border bg-sidebar p-2 text-sm"
                 value={templateForm.body}
                 onChange={(e) => setTemplateForm((p) => ({ ...p, body: e.target.value }))}
-                placeholder={editingTemplate ? 'Leave blank to keep the current body' : 'Template body text'}
+                placeholder={editingTemplate ? t('cloud.templates.bodyKeep') : t('cloud.templates.bodyPlaceholder')}
               />
               <Input
                 className="mt-2"
                 value={templateForm.buttons}
                 onChange={(e) => setTemplateForm((p) => ({ ...p, buttons: e.target.value }))}
-                placeholder="Quick-reply buttons, comma separated (optional)"
+                placeholder={t('cloud.templates.buttonsPlaceholder')}
               />
               <div className="mt-2 flex gap-2">
-                <Button onClick={saveTemplate} disabled={!!busy}>{busy === 'template' ? 'Saving…' : editingTemplate ? 'Submit update' : 'Create template'}</Button>
-                <Button variant="outline" onClick={sync} disabled={!!busy}>{busy === 'sync' ? 'Syncing…' : 'Sync from Meta'}</Button>
+                <Button onClick={saveTemplate} disabled={!!busy}>{busy === 'template' ? t('cloud.saving') : editingTemplate ? t('cloud.templates.submitUpdate') : t('cloud.templates.create')}</Button>
+                <Button variant="outline" onClick={sync} disabled={!!busy}>{busy === 'sync' ? t('cloud.templates.syncing') : t('cloud.templates.syncFromMeta')}</Button>
               </div>
             </div>
 
+            {sendTemplate && (
+              <TemplateSendForm
+                key={`${sendTemplate.name}:${sendTemplate.language}`}
+                token={token}
+                template={sendTemplate}
+                onClose={() => setSendTemplate(null)}
+              />
+            )}
+
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Templates</h3>
+                <h3 className="text-sm font-semibold">{t('cloud.tab.templates')}</h3>
                 <Badge variant="secondary">{templates.length}</Badge>
               </div>
               {templates.length === 0 ? (
-                <p className="text-xs text-sidebar-foreground/60">No templates synced.</p>
+                <p className="text-xs text-sidebar-foreground/60">{t('cloud.templates.empty')}</p>
               ) : (
                 <div className="max-h-72 divide-y divide-sidebar-border overflow-auto rounded-md border border-sidebar-border">
                   {templates.map((tpl) => (
@@ -472,9 +519,12 @@ export default function CloudSettingsCard({ instance }: Props) {
                             });
                           }}
                         >
-                          Edit
+                          {t('cloud.edit')}
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(tpl)}>Delete</Button>
+                        {(tpl.status || '').toUpperCase() === 'APPROVED' && (
+                          <Button variant="ghost" size="sm" onClick={() => setSendTemplate(tpl)}>{t('cloud.send.send')}</Button>
+                        )}
+                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(tpl)}>{t('cloud.delete')}</Button>
                       </div>
                     </div>
                   ))}
@@ -488,7 +538,7 @@ export default function CloudSettingsCard({ instance }: Props) {
           <div className="space-y-3">
             <div className="flex flex-wrap items-end gap-2">
               <div className="space-y-1">
-                <Label>Field filter</Label>
+                <Label>{t('cloud.events.filter')}</Label>
                 <Input
                   value={eventField}
                   onChange={(e) => setEventField(e.target.value)}
@@ -496,12 +546,12 @@ export default function CloudSettingsCard({ instance }: Props) {
                 />
               </div>
               <Button variant="outline" onClick={() => void loadEvents()} disabled={!!busy}>
-                {busy === 'events' ? 'Loading…' : 'Apply'}
+                {busy === 'events' ? t('cloud.loading') : t('cloud.events.apply')}
               </Button>
-              <Button variant="ghost" onClick={() => { setEventField(''); void loadEvents(''); }}>Clear</Button>
+              <Button variant="ghost" onClick={() => { setEventField(''); void loadEvents(''); }}>{t('cloud.events.clear')}</Button>
             </div>
             {events.length === 0 ? (
-              <p className="text-xs text-sidebar-foreground/60">No account events recorded.</p>
+              <p className="text-xs text-sidebar-foreground/60">{t('cloud.events.empty')}</p>
             ) : (
               <div className="max-h-80 divide-y divide-sidebar-border overflow-auto rounded-md border border-sidebar-border">
                 {events.map((event) => (
@@ -526,14 +576,14 @@ export default function CloudSettingsCard({ instance }: Props) {
         {tab === 'diagnostics' && (
           <div className="space-y-2 text-xs">
             <div className="grid gap-2 rounded-md bg-sidebar-accent/30 p-3 md:grid-cols-2">
-              <div>Token valid: {diagnostics?.tokenValid ? 'yes' : 'no'}</div>
-              <div>App secret set: {diagnostics?.appSecretSet ? 'yes' : 'no'}</div>
-              <div>Phone registered: {diagnostics?.phoneRegistered ? 'yes' : 'no'}</div>
-              <div>App subscribed: {diagnostics?.subscribed ? 'yes' : 'no'}</div>
-              <div>Quality: {diagnostics?.qualityRating || '—'}</div>
-              <div>Messaging limit: {diagnostics?.messagingLimit || '—'}</div>
-              <div>Effective RPS: {diagnostics?.effectiveRPS ?? '—'}</div>
-              <div>Last webhook: {diagnostics?.lastWebhookAt || '—'}</div>
+              <div>{t('cloud.diag.tokenValid')}: {yes(diagnostics?.tokenValid)}</div>
+              <div>{t('cloud.diag.appSecretSet')}: {yes(diagnostics?.appSecretSet)}</div>
+              <div>{t('cloud.diag.phoneRegistered')}: {yes(diagnostics?.phoneRegistered)}</div>
+              <div>{t('cloud.diag.appSubscribed')}: {yes(diagnostics?.subscribed)}</div>
+              <div>{t('cloud.field.quality')}: {diagnostics?.qualityRating || '—'}</div>
+              <div>{t('cloud.field.messagingLimit')}: {diagnostics?.messagingLimit || '—'}</div>
+              <div>{t('cloud.field.effectiveRps')}: {diagnostics?.effectiveRPS ?? '—'}</div>
+              <div>{t('cloud.field.lastWebhook')}: {diagnostics?.lastWebhookAt || '—'}</div>
             </div>
             {diagnostics?.lastGraphError && (
               <div className="rounded-md border border-red-500/30 bg-red-500/5 p-3 text-red-500">
@@ -549,10 +599,10 @@ export default function CloudSettingsCard({ instance }: Props) {
 
       <ConfirmDialog
         open={!!deleteTarget}
-        title="Delete template?"
-        description={deleteTarget ? `${deleteTarget.name} (${deleteTarget.language}) will be deleted from Meta.` : ''}
-        confirmLabel={busy === 'delete-template' ? 'Deleting…' : 'Delete'}
-        cancelLabel="Cancel"
+        title={t('cloud.templates.deleteTitle')}
+        description={deleteTarget ? t('cloud.templates.deleteDescription', { name: deleteTarget.name, language: deleteTarget.language }) : ''}
+        confirmLabel={busy === 'delete-template' ? t('cloud.deleting') : t('cloud.delete')}
+        cancelLabel={t('cloud.cancel')}
         destructive
         onConfirm={() => void deleteTemplate()}
         onCancel={() => setDeleteTarget(null)}
